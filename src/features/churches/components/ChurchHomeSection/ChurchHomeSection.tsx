@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { useFocusEffect, useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useCallback, useState } from "react";
-import { AppState, Text, View } from "react-native";
+import { AppState, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { Button, Card } from "@/components/ui";
@@ -12,6 +12,7 @@ import { logDevelopmentError } from "@/lib/development-logger";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 import { theme } from "@/theme/tokens";
 
+import { getDateKey, getNextDateKey } from "../../churches.dates";
 import { getChurchSubscriptions, getUpcomingChurchServices } from "../../churches.api";
 import type { ChurchSubscription, UpcomingChurchService } from "../../churches.types";
 
@@ -21,25 +22,6 @@ const EUCHARIST_BACKGROUND =
 export type ChurchHomeSectionProps = {
   now?: Date;
 };
-
-/** Formats an instant as a stable local calendar key in the church's timezone. */
-function getDateKey(date: Date, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    day: "2-digit",
-    month: "2-digit",
-    timeZone,
-    year: "numeric",
-  }).formatToParts(date);
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  return `${values.year}-${values.month}-${values.day}`;
-}
-
-/** Advances an ISO calendar key by one day without relying on a 24-hour DST-sensitive duration. */
-function getNextDateKey(dateKey: string): string {
-  const [year, month, day] = dateKey.split("-").map(Number);
-  const nextDate = new Date(Date.UTC(year!, month! - 1, day! + 1));
-  return nextDate.toISOString().slice(0, 10);
-}
 
 /** Produces localized Today, Tomorrow, or dated occurrence copy in the church's timezone. */
 function formatOccurrence(
@@ -76,6 +58,7 @@ export function ChurchHomeSection({ now }: ChurchHomeSectionProps) {
   const { isNarrowPhone } = useResponsiveLayout();
   const [subscriptions, setSubscriptions] = useState<ChurchSubscription[] | null>(null);
   const [upcoming, setUpcoming] = useState<UpcomingChurchService[]>([]);
+  const [hasMoreServices, setHasMoreServices] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [currentNow, setCurrentNow] = useState(() => now ?? new Date());
   const locale = i18n.resolvedLanguage === "es" ? "es-MX" : "en-US";
@@ -92,13 +75,12 @@ export function ChurchHomeSection({ now }: ChurchHomeSectionProps) {
         setUpcoming([]);
         return;
       }
-      const services = await getUpcomingChurchServices({ days: 7, limit: 50, offset: 0 });
-      setUpcoming(
-        [...services.data]
-          .filter((service) => new Date(service.startsAt).getTime() >= referenceNow.getTime())
-          .sort((left, right) => Date.parse(left.startsAt) - Date.parse(right.startsAt))
-          .slice(0, 3),
-      );
+      const services = await getUpcomingChurchServices({ days: 14, limit: 50, offset: 0 });
+      const sorted = [...services.data]
+        .filter((service) => new Date(service.startsAt).getTime() >= referenceNow.getTime())
+        .sort((left, right) => Date.parse(left.startsAt) - Date.parse(right.startsAt));
+      setHasMoreServices(sorted.length > 3 || services.meta.hasMore);
+      setUpcoming(sorted.slice(0, 3));
     } catch (error) {
       logDevelopmentError("loading church reminders on Home", error);
       setHasError(true);
@@ -119,6 +101,11 @@ export function ChurchHomeSection({ now }: ChurchHomeSectionProps) {
   /** Opens full-screen church discovery. */
   function openChurchDiscovery(): void {
     router.push("/churches" as Href);
+  }
+
+  /** Opens the day-by-day list of services for the week. */
+  function openWeekServices(): void {
+    router.push("/churches/services" as Href);
   }
 
   if (hasError) {
@@ -234,6 +221,15 @@ export function ChurchHomeSection({ now }: ChurchHomeSectionProps) {
                 </View>
               </View>
             ))}
+            {hasMoreServices ? (
+              <Pressable
+                accessibilityRole="link"
+                onPress={openWeekServices}
+                style={({ pressed }) => [styles.loadMore, pressed && styles.loadMorePressed]}
+              >
+                <Text style={styles.loadMoreText}>{t("churches.home.loadMore")}</Text>
+              </Pressable>
+            ) : null}
             {upcoming.length === 0 ? (
               <View style={styles.stack}>
                 <Text style={styles.upcomingOccurrence}>
@@ -288,6 +284,20 @@ const styleSheet = createThemedStyles((theme) => ({
     fontFamily: theme.fontFamilies.devotional,
   },
   invitationTitleCompact: { fontSize: theme.fontSizes.xl, lineHeight: theme.lineHeights.xl },
+  loadMore: {
+    alignItems: "center",
+    alignSelf: "center",
+    justifyContent: "center",
+    minHeight: theme.sizes.touchTarget,
+    paddingHorizontal: theme.spacing[4],
+  },
+  loadMorePressed: { opacity: 0.6 },
+  loadMoreText: {
+    ...theme.typography.body,
+    color: theme.colors.accent.amberLight,
+    fontWeight: "700",
+    textDecorationLine: "underline",
+  },
   loading: { minHeight: theme.sizes.touchTarget },
   muted: { ...theme.typography.bodySmall, color: theme.colors.text.secondary },
   occurrence: { ...theme.typography.body, color: theme.colors.text.primary, fontWeight: "700" },

@@ -5,7 +5,7 @@ import { AppState, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { DailyLiturgyDashboard } from "@/features/liturgy/screens";
-import { ChurchHomeSection } from "@/features/churches";
+import { ChurchHomeSection, ChurchTodayStrip } from "@/features/churches";
 import {
   AllMysteries,
   GlobalRosaryStatsCard,
@@ -530,6 +530,9 @@ export function HolyProgressDashboard({
 
   return (
     <View accessibilityLabel={t("dashboard.accessibilityLabel")} style={styles.dashboard}>
+      <View testID="church-today-strip-container">
+        <ChurchTodayStrip />
+      </View>
       <HomeSectionsCarousel
         mysteriesPage={
           <View testID="all-mysteries-section-container">

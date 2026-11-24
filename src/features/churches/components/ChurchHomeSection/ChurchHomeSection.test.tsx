@@ -110,6 +110,50 @@ describe("ChurchHomeSection", () => {
     expect(mockPush).toHaveBeenCalledWith("/churches");
   });
 
+  it("offers Load more only when there are more than three upcoming services", async () => {
+    mockGetSubscriptions.mockResolvedValue([
+      { church, churchId: "church-1", notificationWeekdays: ["sunday"], scheduleReady: true, serviceTypes: ["mass"] },
+    ]);
+    const make = (count: number) => ({
+      data: Array.from({ length: count }, (_, index) => ({
+        churchId: "church-1",
+        churchName: "St. Mary Cathedral",
+        endsAt: null,
+        id: `service-${index}`,
+        serviceType: "mass",
+        startsAt: new Date(Date.UTC(2026, 10, 2, 14 + index)).toISOString(),
+        timezone: "America/Chicago",
+      })),
+      meta: { hasMore: false, limit: 50, nextOffset: null, offset: 0 },
+    });
+    mockGetUpcoming.mockResolvedValue(make(4));
+    await render(<ChurchHomeSection now={new Date("2026-11-01T18:00:00.000Z")} />);
+    await fireEvent.press(await screen.findByRole("link", { name: "Load more" }));
+    expect(mockPush).toHaveBeenCalledWith("/churches/services");
+  });
+
+  it("hides Load more when three or fewer services are upcoming", async () => {
+    mockGetSubscriptions.mockResolvedValue([
+      { church, churchId: "church-1", notificationWeekdays: ["sunday"], scheduleReady: true, serviceTypes: ["mass"] },
+    ]);
+    const make = (count: number) => ({
+      data: Array.from({ length: count }, (_, index) => ({
+        churchId: "church-1",
+        churchName: "St. Mary Cathedral",
+        endsAt: null,
+        id: `service-${index}`,
+        serviceType: "mass",
+        startsAt: new Date(Date.UTC(2026, 10, 2, 14 + index)).toISOString(),
+        timezone: "America/Chicago",
+      })),
+      meta: { hasMore: false, limit: 50, nextOffset: null, offset: 0 },
+    });
+    mockGetUpcoming.mockResolvedValue(make(3));
+    await render(<ChurchHomeSection now={new Date("2026-11-01T18:00:00.000Z")} />);
+    await screen.findByText("Upcoming church services");
+    expect(screen.queryByRole("link", { name: "Load more" })).toBeNull();
+  });
+
   it("labels tomorrow by church calendar date across a daylight-saving transition", async () => {
     mockGetSubscriptions.mockResolvedValue([
       {
@@ -156,7 +200,7 @@ describe("ChurchHomeSection", () => {
     expect(await screen.findByText("We’re verifying this church’s schedule.")).toBeTruthy();
   });
 
-  it("shows the seven-day empty state when subscribed schedules are ready", async () => {
+  it("shows the two-week empty state when subscribed schedules are ready", async () => {
     mockGetSubscriptions.mockResolvedValue([
       {
         church,
@@ -169,7 +213,7 @@ describe("ChurchHomeSection", () => {
 
     await render(<ChurchHomeSection />);
 
-    expect(await screen.findByText("No matching services are scheduled in the next seven days.")).toBeTruthy();
+    expect(await screen.findByText("No matching services are scheduled in the next two weeks.")).toBeTruthy();
   });
 
   it("renders the invitation in Spanish", async () => {

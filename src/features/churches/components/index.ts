@@ -17,3 +17,5 @@ export {
   type ChurchResultsSheetSnap,
 } from "./ChurchResultsSheet";
 export { SelectedChurchesModal, type SelectedChurchesModalProps } from "./SelectedChurchesModal";
+export { ChurchTodayStrip } from "./ChurchTodayStrip";
+export type { ChurchTodayStripProps } from "./ChurchTodayStrip";

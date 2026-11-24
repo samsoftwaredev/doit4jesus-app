@@ -148,6 +148,8 @@ export type CreateChurchSubscriptionInput = {
 export type UpcomingChurchServicesInput = {
   churchId?: string;
   days?: number;
+  /** ISO instant to start from; defaults to now on the server. Earlier instants include already-past services. */
+  from?: string;
   limit?: number;
   offset?: number;
   serviceType?: ChurchServiceType;

@@ -36,14 +36,19 @@ export function buildRosaryShareMessage(t: TranslateFn, stats: RosaryCelebration
   return lines.join("\n");
 }
 
-/** One icon-and-number stat; the full label is spoken by screen readers. */
+/** One icon-and-number stat with a small word caption beneath it. */
 function Stat({ emoji, label, testID, value }: { emoji: string; label: string; testID: string; value: string }) {
   return (
     <View accessibilityLabel={`${label}: ${value}`} accessible style={styles.stat} testID={testID}>
-      <Text accessible={false} style={styles.statEmoji}>
-        {emoji}
+      <View accessible={false} style={styles.statValueRow}>
+        <Text accessible={false} style={styles.statEmoji}>
+          {emoji}
+        </Text>
+        <Text style={styles.statValue}>{value}</Text>
+      </View>
+      <Text accessible={false} numberOfLines={1} style={styles.statLabel}>
+        {label}
       </Text>
-      <Text style={styles.statValue}>{value}</Text>
     </View>
   );
 }
@@ -221,7 +226,15 @@ const styles = StyleSheet.create({
     minHeight: 54,
   },
   shareText: { color: "#1A1205", fontSize: 17, fontWeight: "800" },
-  stat: { alignItems: "center", flexDirection: "row", gap: 6 },
+  stat: { alignItems: "center", gap: 2 },
+  statLabel: {
+    color: CELEBRATION_COLORS.gold,
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 1,
+    textTransform: "uppercase",
+  },
+  statValueRow: { alignItems: "center", flexDirection: "row", gap: 6 },
   statEmoji: { fontSize: 22 },
   statValue: { color: CELEBRATION_COLORS.text, fontSize: 22, fontWeight: "800" },
   stats: { flexDirection: "row", justifyContent: "space-evenly", paddingHorizontal: 16, paddingVertical: 12 },

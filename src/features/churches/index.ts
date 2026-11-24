@@ -32,7 +32,7 @@ export type {
   UpcomingChurchService,
   UpcomingChurchServicesInput,
 } from "./churches.types";
-export { ChurchHomeSection, ChurchMap } from "./components";
+export { ChurchHomeSection, ChurchMap, ChurchTodayStrip } from "./components";
 export type { ChurchHomeSectionProps } from "./components";
 export { createChurchMarkerLabel, getChurchMapBounds } from "./churches.map";
-export { ChurchesScreen } from "./screens";
+export { ChurchServicesScreen, ChurchesScreen } from "./screens";

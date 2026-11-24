@@ -286,6 +286,13 @@ describe("church API", () => {
     ]);
   });
 
+  it("sends the from instant when listing services", async () => {
+    const fetchMock = jest.fn().mockResolvedValue({ json: async () => ({ data: [] }), ok: true, status: 200 });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    await getUpcomingChurchServices({ days: 9, from: "2026-11-24T06:00:00.000Z" });
+    expect(String(fetchMock.mock.calls[0]![0])).toContain("from=2026-11-24T06%3A00%3A00.000Z");
+  });
+
   it("lists subscriptions and upcoming timezone-aware service occurrences", async () => {
     const fetchMock = jest
       .fn()

@@ -197,7 +197,10 @@ jest.mock("@/features/liturgy/screens", () => {
 
 jest.mock("@/features/churches", () => {
   const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
-  return { ChurchHomeSection: () => <Text>Church Home Section</Text> };
+  return {
+    ChurchHomeSection: () => <Text>Church Home Section</Text>,
+    ChurchTodayStrip: () => <Text>Church Today Strip</Text>,
+  };
 });
 
 jest.mock("@/features/prayer/rosary/garden/components", () => {
@@ -371,7 +374,8 @@ describe("HolyProgressDashboard", () => {
     expect(screen.getByText("Monday")).toBeTruthy();
     expect(screen.getByText("Joyful Mysteries")).toBeTruthy();
     const sections = screen.getByLabelText("Holy Progress Dashboard").props.children;
-    expect(sections[0].type).toBe(HomeSectionsCarousel);
+    expect(sections[0].props.testID).toBe("church-today-strip-container");
+    expect(sections[1].type).toBe(HomeSectionsCarousel);
     const todayPage = screen.getByTestId("home-today-page");
     expect(within(todayPage).getByTestId("today-rosary-card-container")).toBeTruthy();
     expect(within(todayPage).getByTestId("streak-progress-container")).toBeTruthy();
@@ -435,8 +439,8 @@ describe("HolyProgressDashboard", () => {
     await screen.findByLabelText("Pray Rosary");
 
     const sections = screen.getByLabelText("Holy Progress Dashboard").props.children;
-    expect(sections[1].props.testID).toBe("church-home-section-container");
-    expect(sections[2].props.testID).toBe("daily-rosary-card-container");
+    expect(sections[2].props.testID).toBe("church-home-section-container");
+    expect(sections[3].props.testID).toBe("daily-rosary-card-container");
   });
 
   it("uses the existing Rosary route without presenting a global leaderboard action", async () => {
@@ -485,8 +489,9 @@ describe("HolyProgressDashboard", () => {
     await screen.findByText("Global total 26");
 
     const sections = screen.getByLabelText("Holy Progress Dashboard").props.children;
-    expect(sections[0].type).toBe(HomeSectionsCarousel);
-    expect(sections.slice(1).map((section: { props: { testID?: string } }) => section.props.testID)).toEqual([
+    expect(sections[0].props.testID).toBe("church-today-strip-container");
+    expect(sections[1].type).toBe(HomeSectionsCarousel);
+    expect(sections.slice(2).map((section: { props: { testID?: string } }) => section.props.testID)).toEqual([
       "church-home-section-container",
       "daily-rosary-card-container",
       "rosary-garden-section-container",
@@ -620,8 +625,8 @@ describe("HolyProgressDashboard", () => {
     await render(<HolyProgressDashboard />);
 
     const sections = screen.getByLabelText("Holy Progress Dashboard").props.children;
-    expect(sections[2].props.testID).toBe("daily-rosary-card-container");
-    expect(sections[3].props.testID).toBe("rosary-garden-section-container");
+    expect(sections[3].props.testID).toBe("daily-rosary-card-container");
+    expect(sections[4].props.testID).toBe("rosary-garden-section-container");
   });
 
   it("replaces an unavailable streak card with a male user's journey welcome while retaining progress content", async () => {

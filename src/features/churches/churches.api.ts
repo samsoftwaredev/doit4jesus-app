@@ -414,6 +414,7 @@ export async function getUpcomingChurchServices(
   query.set("days", String(days));
   query.set("limit", String(limit));
   query.set("offset", String(offset));
+  if (input.from) query.set("from", input.from);
   if (input.churchId) query.set("churchId", input.churchId);
   if (input.serviceType) query.set("serviceType", input.serviceType);
   const payload = await requestChurchApi(`/api/v1/me/church-services/upcoming?${query}`);
