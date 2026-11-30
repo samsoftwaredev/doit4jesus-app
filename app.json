@@ -72,6 +72,12 @@
       ],
       "expo-localization",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Used once to find Catholic churches near you. Your exact location is never saved."
+        }
+      ],
+      [
         "expo-audio",
         {
           "enableBackgroundPlayback": false,

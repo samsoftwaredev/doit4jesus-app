@@ -2,6 +2,7 @@ import Feather from "@expo/vector-icons/Feather";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { LinearGradient } from "expo-linear-gradient";
 import type { ComponentProps, ReactNode } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -10,6 +11,9 @@ import { Button } from "@/components/ui";
 import { useResponsiveLayout } from "@/hooks/useResponsiveLayout";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 import { theme } from "@/theme/tokens";
+
+import { OnboardingScrollContext } from "./onboarding-scroll";
+import { ProfileToast } from "@/features/profile/components/ProfileToast";
 
 type ProfileSetupLayoutProps = {
   children?: ReactNode;
@@ -21,11 +25,14 @@ type ProfileSetupLayoutProps = {
   nextLoading?: boolean;
   onBack?: () => void;
   onNext: () => void;
+  /** Keeps the progress dots and next/finish button pinned to the bottom of the screen. */
+  stickyFooter?: boolean;
   step: number;
+  toast?: { message?: string; onDismiss: () => void };
   title: string;
 };
 
-const totalSteps = 5;
+const totalSteps = 6;
 
 /** Renders a profile-setup step over the shared atmosphere. */
 export function ProfileSetupLayout({
@@ -38,13 +45,68 @@ export function ProfileSetupLayout({
   nextLoading,
   onBack,
   onNext,
+  stickyFooter = false,
   step,
   title,
+  toast,
 }: ProfileSetupLayoutProps) {
   const styles = useThemedStyles(styleSheet);
   const { t } = useTranslation();
   const { gutter, isLandscape, isLargeText, isTablet } = useResponsiveLayout();
   const useWideLayout = isTablet && isLandscape && !isLargeText;
+  const scrollRef = useRef<ScrollView>(null);
+  const frameRef = useRef<View>(null);
+  const scrollOffsetRef = useRef(0);
+  const scrollContext = useMemo(
+    () => ({
+      /** Scrolls so the given view sits just below the top of the visible area. */
+      scrollToView: (view: View | null) => {
+        const scroller = scrollRef.current;
+        const frame = frameRef.current;
+        if (!view || !scroller || !frame) return;
+        frame.measureInWindow((_x, scrollTop) => {
+          view.measureInWindow((_vx, viewTop) => {
+            scroller.scrollTo({ animated: true, y: Math.max(0, scrollOffsetRef.current + viewTop - scrollTop - 12) });
+          });
+        });
+      },
+    }),
+    [],
+  );
+  const trackScroll = useCallback((event: { nativeEvent: { contentOffset: { y: number } } }) => {
+    scrollOffsetRef.current = event.nativeEvent.contentOffset.y;
+  }, []);
+
+  const footer = (
+    <View style={[styles.footer, stickyFooter && styles.stickyFooterInner]}>
+      {toast ? <ProfileToast message={toast.message} onDismiss={toast.onDismiss} tone="warning" /> : null}
+      {error ? (
+        <Text accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.error}>
+          {error}
+        </Text>
+      ) : null}
+      <ProfileSetupProgress step={step} />
+      <Button
+        disabled={nextDisabled}
+        fullWidth
+        loading={nextLoading}
+        onPress={onNext}
+        rightIcon={
+          <Feather
+            accessible={false}
+            color={theme.colors.text.white}
+            name="chevron-right"
+            size={theme.sizes.iconMedium}
+          />
+        }
+        size="lg"
+        style={styles.nextButton}
+        testID="profile-setup-next"
+      >
+        {nextLabel ?? t("common.next")}
+      </Button>
+    </View>
+  );
 
   return (
     <LinearGradient colors={theme.colors.gradients.onboarding} style={styles.background}>
@@ -54,83 +116,69 @@ export function ProfileSetupLayout({
           keyboardVerticalOffset={0}
           style={styles.keyboardView}
         >
-          <ScrollView
-            automaticallyAdjustKeyboardInsets
-            contentContainerStyle={styles.scrollContent}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          >
-            <View pointerEvents="none" style={styles.decorativeGlow} />
-            <View style={[styles.page, { paddingHorizontal: gutter }, isTablet && styles.pageTablet]}>
-              <View style={styles.topBar}>
-                {onBack ? (
-                  <Pressable
-                    accessibilityLabel={t("onboarding.back")}
-                    accessibilityRole="button"
-                    hitSlop={theme.spacing[2]}
-                    onPress={onBack}
-                    style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
-                  >
-                    <Feather color={theme.colors.text.primary} name="chevron-left" size={theme.sizes.iconMedium} />
-                  </Pressable>
-                ) : (
+          <View collapsable={false} ref={frameRef} style={styles.scrollFrame}>
+            <ScrollView
+              automaticallyAdjustKeyboardInsets
+              contentContainerStyle={styles.scrollContent}
+              keyboardShouldPersistTaps="handled"
+              onScroll={trackScroll}
+              ref={scrollRef}
+              scrollEventThrottle={16}
+              showsVerticalScrollIndicator={false}
+            >
+              <View pointerEvents="none" style={styles.decorativeGlow} />
+              <View style={[styles.page, { paddingHorizontal: gutter }, isTablet && styles.pageTablet]}>
+                <View style={styles.topBar}>
+                  {onBack ? (
+                    <Pressable
+                      accessibilityLabel={t("onboarding.back")}
+                      accessibilityRole="button"
+                      hitSlop={theme.spacing[2]}
+                      onPress={onBack}
+                      style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+                    >
+                      <Feather color={theme.colors.text.primary} name="chevron-left" size={theme.sizes.iconMedium} />
+                    </Pressable>
+                  ) : (
+                    <View style={styles.backPlaceholder} />
+                  )}
                   <View style={styles.backPlaceholder} />
-                )}
-                <View style={styles.backPlaceholder} />
-              </View>
+                </View>
 
-              <View style={styles.content}>
-                <View style={[styles.setupBody, useWideLayout && styles.setupBodyWide]}>
-                  <View style={[styles.heading, useWideLayout && styles.headingWide]}>
-                    <View style={styles.iconHalo}>
-                      <View style={styles.iconCircle}>
-                        <MaterialCommunityIcons
-                          accessible={false}
-                          color={theme.rosary.colors.goldBright}
-                          name={icon}
-                          size={theme.sizes.iconLarge}
-                        />
+                <View style={styles.content}>
+                  <View style={[styles.setupBody, useWideLayout && styles.setupBodyWide]}>
+                    <View style={[styles.heading, useWideLayout && styles.headingWide]}>
+                      <View style={styles.iconHalo}>
+                        <View style={styles.iconCircle}>
+                          <MaterialCommunityIcons
+                            accessible={false}
+                            color={theme.rosary.colors.goldBright}
+                            name={icon}
+                            size={theme.sizes.iconLarge}
+                          />
+                        </View>
                       </View>
+                      <Text accessibilityRole="header" style={styles.title}>
+                        {title}
+                      </Text>
+                      <Text style={styles.description}>{description}</Text>
                     </View>
-                    <Text accessibilityRole="header" style={styles.title}>
-                      {title}
-                    </Text>
-                    <Text style={styles.description}>{description}</Text>
+
+                    <OnboardingScrollContext.Provider value={scrollContext}>
+                      <View style={[styles.form, useWideLayout && styles.formWide]}>{children}</View>
+                    </OnboardingScrollContext.Provider>
                   </View>
 
-                  <View style={[styles.form, useWideLayout && styles.formWide]}>{children}</View>
-                </View>
-
-                <View style={styles.footer}>
-                  {error ? (
-                    <Text accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.error}>
-                      {error}
-                    </Text>
-                  ) : null}
-                  <ProfileSetupProgress step={step} />
-                  <Button
-                    disabled={nextDisabled}
-                    fullWidth
-                    loading={nextLoading}
-                    onPress={onNext}
-                    rightIcon={
-                      <Feather
-                        accessible={false}
-                        color={theme.colors.text.white}
-                        name="chevron-right"
-                        size={theme.sizes.iconMedium}
-                      />
-                    }
-                    size="lg"
-                    style={styles.nextButton}
-                    testID="profile-setup-next"
-                  >
-                    {nextLabel ?? t("common.next")}
-                  </Button>
+                  {stickyFooter ? null : footer}
                 </View>
               </View>
+            </ScrollView>
+          </View>
+          {stickyFooter ? (
+            <View style={[styles.stickyFooter, { paddingHorizontal: gutter }]} testID="profile-setup-sticky-footer">
+              <View style={styles.stickyFooterContent}>{footer}</View>
             </View>
-          </ScrollView>
+          ) : null}
         </KeyboardAvoidingView>
       </AtmosphericSafeAreaView>
     </LinearGradient>
@@ -246,6 +294,16 @@ const styleSheet = createThemedStyles((theme) => ({
   progress: { alignItems: "center", flexDirection: "row", gap: theme.spacing[2], justifyContent: "center" },
   safeArea: { flex: 1 },
   scrollContent: { flexGrow: 1 },
+  scrollFrame: { flex: 1 },
+  stickyFooter: {
+    backgroundColor: theme.colors.background.primary,
+    borderTopColor: theme.colors.border.default,
+    borderTopWidth: theme.borderWidths.hairline,
+    paddingBottom: theme.spacing[3],
+    paddingTop: theme.spacing[3],
+  },
+  stickyFooterContent: { alignSelf: "center", maxWidth: 560, width: "100%" },
+  stickyFooterInner: { marginTop: 0, paddingTop: 0 },
   setupBody: { width: "100%" },
   setupBodyWide: {
     alignItems: "center",

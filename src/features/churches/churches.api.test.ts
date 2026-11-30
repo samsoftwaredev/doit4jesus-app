@@ -4,6 +4,7 @@ import {
   deleteChurchSubscription,
   getChurchDetails,
   getChurchSubscriptions,
+  getNearestPostalCode,
   getUpcomingChurchServices,
   resolvePostalCode,
   searchChurches,
@@ -476,5 +477,26 @@ describe("church API", () => {
 
     delete process.env.EXPO_PUBLIC_API_URL;
     await expect(resolvePostalCode("78701")).rejects.toThrow("Set EXPO_PUBLIC_API_URL");
+  });
+
+  it("finds the nearest postal code for a device position", async () => {
+    const fetchMock = jest.fn(async () => ({
+      json: async () => ({
+        data: { distanceMiles: 0.4, latitude: 30.271129, longitude: -97.7437, postalCode: "78701" },
+      }),
+      ok: true,
+      status: 200,
+    }));
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    await expect(getNearestPostalCode(30.27, -97.74)).resolves.toEqual({
+      distanceMiles: 0.4,
+      latitude: 30.271129,
+      longitude: -97.7437,
+      postalCode: "78701",
+    });
+    expect(String((fetchMock.mock.calls as unknown as string[][])[0]![0])).toBe(
+      "https://api.example.test/api/v1/locations/postal-codes/nearest?latitude=30.27&longitude=-97.74",
+    );
   });
 });

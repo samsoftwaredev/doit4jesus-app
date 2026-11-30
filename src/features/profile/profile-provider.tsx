@@ -1,6 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "@/features/auth";
+import {
+  clearChurchStepPending,
+  markChurchStepPending,
+  readChurchStepPending,
+} from "@/features/onboarding/onboarding-church";
 import type { NotificationPreferences } from "@/features/onboarding/onboarding.types";
 import { logDevelopmentError } from "@/lib/development-logger";
 import { i18n } from "@/localization";
@@ -9,6 +14,8 @@ import { fetchCurrentUserProfile } from "./profile.api";
 import type { CurrentUserProfile } from "./profile.types";
 
 type ProfileContextValue = {
+  churchStepPending: boolean;
+  setChurchStepPending: (pending: boolean) => void;
   error: string | null;
   isLoading: boolean;
   notificationPreferences: NotificationPreferences | null;
@@ -29,6 +36,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
   const [isFetching, setIsFetching] = useState(false);
   const [notificationPreferences, setNotificationPreferences] = useState<NotificationPreferences | null>(null);
   const [profile, setProfile] = useState<CurrentUserProfile | null>(null);
+  const [churchStepPending, setChurchStepPendingState] = useState(false);
 
   const refreshProfile = useCallback(async () => {
     if (!userId || isPasswordRecovery) return;
@@ -38,8 +46,9 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
     setIsFetching(true);
 
     try {
-      const nextProfile = await fetchCurrentUserProfile();
+      const [nextProfile, pending] = await Promise.all([fetchCurrentUserProfile(), readChurchStepPending(userId)]);
       if (requestId !== requestIdRef.current) return;
+      setChurchStepPendingState(pending);
       setProfile(nextProfile);
       setLoadedUserId(userId);
     } catch (requestError) {
@@ -60,6 +69,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
       setIsFetching(false);
       setLoadedUserId(null);
       setNotificationPreferences(null);
+      setChurchStepPendingState(false);
       setProfile(null);
       return;
     }
@@ -68,13 +78,23 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
   }, [isPasswordRecovery, refreshProfile, userId]);
 
   const isLoading = Boolean(userId && !isPasswordRecovery) && (isFetching || loadedUserId !== userId);
+  const setChurchStepPending = useCallback(
+    (pending: boolean) => {
+      setChurchStepPendingState(pending);
+      if (!userId) return;
+      void (pending ? markChurchStepPending(userId) : clearChurchStepPending(userId));
+    },
+    [userId],
+  );
   const value = useMemo<ProfileContextValue>(
     () => ({
+      churchStepPending,
       error,
       isLoading,
       notificationPreferences,
       profile,
       refreshProfile,
+      setChurchStepPending,
       replaceNotificationPreferences: setNotificationPreferences,
       replaceProfile: (nextProfile) => {
         setError(null);
@@ -82,7 +102,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
         setProfile(nextProfile);
       },
     }),
-    [error, isLoading, notificationPreferences, profile, refreshProfile],
+    [churchStepPending, error, isLoading, notificationPreferences, profile, refreshProfile, setChurchStepPending],
   );
 
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;

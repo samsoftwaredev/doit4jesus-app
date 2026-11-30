@@ -9,7 +9,17 @@ export function createChurchMarkerLabel(marker: ChurchMapMarker): string {
 export function getChurchMapBounds(
   markers: readonly ChurchMapMarker[],
   center: { latitude: number; longitude: number },
+  extraPoint?: { latitude: number; longitude: number } | null,
 ): [[number, number], [number, number]] {
+  if (extraPoint) {
+    const points = [...markers, extraPoint];
+    const latitudes = points.map((point) => point.latitude);
+    const longitudes = points.map((point) => point.longitude);
+    return [
+      [Math.min(...latitudes), Math.min(...longitudes)],
+      [Math.max(...latitudes), Math.max(...longitudes)],
+    ];
+  }
   if (markers.length === 0) {
     return [
       [center.latitude, center.longitude],

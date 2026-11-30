@@ -38,4 +38,14 @@ describe("authenticated profile access", () => {
   it("keeps the app protected when profile loading fails", () => {
     expect(getProfileAccessState({ error: "offline", isLoading: false, profile: null })).toBe("error");
   });
+
+  it("keeps a server-complete profile in onboarding until the church step is done", () => {
+    const complete = { ...profile, profileSetup: { complete: true } } as CurrentUserProfile;
+    expect(getProfileAccessState({ churchStepPending: true, error: null, isLoading: false, profile: complete })).toBe(
+      "onboarding",
+    );
+    expect(getProfileAccessState({ churchStepPending: false, error: null, isLoading: false, profile: complete })).toBe(
+      "complete",
+    );
+  });
 });

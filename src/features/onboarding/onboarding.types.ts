@@ -1,6 +1,7 @@
 import type { CurrentUserProfile, Gender, ProfileSetup } from "@/features/profile/profile.types";
 
-export type OnboardingStep = 1 | 2 | 3 | 4;
+/** Steps 1-4 are saved to the profile; step 5 (find your churches) is client-side and completes onboarding. */
+export type OnboardingStep = 1 | 2 | 3 | 4 | 5;
 
 export const onboardingStepMap: Readonly<Record<string, OnboardingStep>> = {
   country: 4,

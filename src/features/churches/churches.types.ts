@@ -110,6 +110,19 @@ export type ChurchMapProps = {
   markers: ChurchMapMarker[];
   onSelectChurch: (churchId: string) => Promise<void>;
   selectedChurchId?: string | null;
+  /** Highlights several churches at once (onboarding lets people follow up to three). */
+  selectedChurchIds?: readonly string[];
+  /** Draws a "you are here" dot and keeps it inside the visible area. */
+  userLocation?: { latitude: number; longitude: number } | null;
+  /** Localized text for the user dot; defaults to English. */
+  userLocationLabel?: string;
+};
+
+export type NearestPostalCode = {
+  distanceMiles: number;
+  latitude: number;
+  longitude: number;
+  postalCode: string;
 };
 
 export type PaginationMeta = {

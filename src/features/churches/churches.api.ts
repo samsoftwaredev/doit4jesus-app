@@ -18,6 +18,7 @@ import {
   type PaginatedResponse,
   type PaginationMeta,
   type PostalCity,
+  type NearestPostalCode,
   type ResolvedPostalCode,
   type UpcomingChurchService,
   type UpcomingChurchServicesInput,
@@ -334,6 +335,20 @@ export async function resolvePostalCode(postalCode: string): Promise<ResolvedPos
     primaryCity: readString(data.primaryCity, "primary city"),
     regionCodes: data.regionCodes.map((regionCode) => readString(regionCode, "postal region code")),
     timezone: readString(data.timezone, "postal timezone"),
+  };
+}
+
+/** Finds the supported ZIP closest to a device position; the server neither stores nor logs the position. */
+export async function getNearestPostalCode(latitude: number, longitude: number): Promise<NearestPostalCode> {
+  const query = new URLSearchParams({ latitude: String(latitude), longitude: String(longitude) });
+  const payload = await requestChurchApi(`/api/v1/locations/postal-codes/nearest?${query.toString()}`);
+  const data = unwrapData(payload);
+  if (!isRecord(data)) throw new Error("The church endpoint returned an unexpected response.");
+  return {
+    distanceMiles: readNumber(data.distanceMiles, "nearest postal distance"),
+    latitude: readNumber(data.latitude, "nearest postal latitude"),
+    longitude: readNumber(data.longitude, "nearest postal longitude"),
+    postalCode: readString(data.postalCode, "nearest postal code"),
   };
 }
 

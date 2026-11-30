@@ -39,6 +39,15 @@ describe("ChurchMap", () => {
     expect(source).not.toContain(">✝</span>");
   });
 
+  it("includes the user position when fitting the map bounds", () => {
+    expect(
+      getChurchMapBounds(markers, { latitude: 30.26, longitude: -97.74 }, { latitude: 30.4, longitude: -97.9 }),
+    ).toEqual([
+      [30.25, -97.9],
+      [30.4, -97.74],
+    ]);
+  });
+
   it("builds a descriptive accessible marker label", () => {
     expect(createChurchMarkerLabel(markers[0]!)).toBe("St. Mary, 203 E 10th St, Austin");
   });

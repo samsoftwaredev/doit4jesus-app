@@ -9,10 +9,12 @@ import { theme } from "@/theme/tokens";
 type ProfileToastProps = {
   message?: string;
   onDismiss: () => void;
+  /** "warning" is for gentle limits (for example too many selections); success is the default. */
+  tone?: "success" | "warning";
 };
 
 /** Renders this feature with colors from the currently resolved app appearance. */
-export function ProfileToast({ message, onDismiss }: ProfileToastProps) {
+export function ProfileToast({ message, onDismiss, tone = "success" }: ProfileToastProps) {
   const styles = useThemedStyles(styleSheet);
   const { t } = useTranslation();
   useEffect(() => {
@@ -25,11 +27,15 @@ export function ProfileToast({ message, onDismiss }: ProfileToastProps) {
   if (!message) return null;
 
   return (
-    <View accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.toast}>
+    <View
+      accessibilityLiveRegion="polite"
+      accessibilityRole="alert"
+      style={[styles.toast, tone === "warning" && styles.toastWarning]}
+    >
       <Feather
         accessible={false}
-        color={theme.colors.semantic.success}
-        name="check-circle"
+        color={tone === "warning" ? theme.colors.semantic.warning : theme.colors.semantic.success}
+        name={tone === "warning" ? "alert-circle" : "check-circle"}
         size={theme.sizes.iconSmall}
       />
       <Text style={styles.message}>{message}</Text>
@@ -69,5 +75,9 @@ const styleSheet = createThemedStyles((theme) => ({
     flexDirection: "row",
     marginBottom: theme.spacing[4],
     paddingLeft: theme.spacing[3],
+  },
+  toastWarning: {
+    backgroundColor: theme.colors.semantic.warningSurface,
+    borderColor: theme.colors.semantic.warningBorder,
   },
 }));

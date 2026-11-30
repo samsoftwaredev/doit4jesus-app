@@ -16,6 +16,10 @@ import { useAppLanguage } from "@/localization";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 import { theme } from "@/theme/tokens";
 
+import { createChurchSubscription, getChurchSubscriptions } from "@/features/churches/churches.api";
+import type { ChurchSummary } from "@/features/churches/churches.types";
+
+import { ChurchLocationStep, MAX_ONBOARDING_CHURCHES } from "./ChurchLocationStep";
 import { CountrySelector } from "./CountrySelector";
 import { validateFullName } from "./name-validation";
 import { completeLanguageOnboarding, hasCompletedLanguageOnboarding } from "./onboarding-language";
@@ -78,7 +82,7 @@ export function ProfileSetupScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { language, setLanguage } = useAppLanguage();
-  const { profile, replaceProfile } = useCurrentProfile();
+  const { churchStepPending, profile, replaceProfile, setChurchStepPending } = useCurrentProfile();
   const { queueAchievement } = useAchievement();
   const completionInFlightRef = useRef(false);
   const languageHydratedUserRef = useRef<string | null>(null);
@@ -87,6 +91,9 @@ export function ProfileSetupScreen() {
   const [isCompleting, setIsCompleting] = useState(false);
   const [isLoadingLanguageStep, setIsLoadingLanguageStep] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [selectedChurches, setSelectedChurches] = useState<ChurchSummary[]>([]);
+  const [churchToast, setChurchToast] = useState<string | undefined>();
+  const followedChurchIdsRef = useRef<Set<string>>(new Set());
   const [step, setStep] = useState<OnboardingFlowStep>("language");
   const [usernameResult, setUsernameResult] = useState<UsernameValidation | null>(null);
   const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>("idle");
@@ -107,7 +114,8 @@ export function ProfileSetupScreen() {
     if (!profile || languageHydratedUserRef.current === profile.userId) return;
     let active = true;
     const userId = profile.userId;
-    const resumeStep = getResumeStep(profile.profileSetup);
+    const resumeStep: OnboardingStep =
+      churchStepPending && profile.profileSetup.complete ? 5 : getResumeStep(profile.profileSetup);
     setIsLoadingLanguageStep(true);
 
     void hasCompletedLanguageOnboarding(userId).then((completed) => {
@@ -120,7 +128,7 @@ export function ProfileSetupScreen() {
     return () => {
       active = false;
     };
-  }, [profile]);
+  }, [churchStepPending, profile]);
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -223,6 +231,27 @@ export function ProfileSetupScreen() {
       controller.abort();
     };
   }, [form.username, profile, step, usernameValidationAttempt]);
+
+  useEffect(() => {
+    if (step !== 5) return;
+    let active = true;
+    void getChurchSubscriptions()
+      .then((subscriptions) => {
+        if (!active) return;
+        followedChurchIdsRef.current = new Set(subscriptions.map((subscription) => subscription.churchId));
+        setSelectedChurches((current) => {
+          const known = new Set(current.map((church) => church.id));
+          return [
+            ...current,
+            ...subscriptions.map((subscription) => subscription.church).filter((church) => !known.has(church.id)),
+          ].slice(0, MAX_ONBOARDING_CHURCHES);
+        });
+      })
+      .catch((requestError) => logDevelopmentError("loading followed churches during onboarding", requestError));
+    return () => {
+      active = false;
+    };
+  }, [step]);
 
   if (!profile || isLoadingLanguageStep) return null;
 
@@ -340,27 +369,54 @@ export function ProfileSetupScreen() {
           setError(t("onboarding.country.required"));
           return;
         }
+        // The server marks the profile complete once the country is saved, so hold the gate open first.
+        setChurchStepPending(true);
         if (form.countryCode === profile.countryCode) {
-          await enterMission();
+          advance(5);
+          return;
+        }
+        await saveProfile({ countryCode: form.countryCode }, 5);
+        return;
+      }
+      case 5: {
+        if (selectedChurches.length === 0) {
+          setError(t("onboarding.church.required"));
           return;
         }
         setError(null);
         setIsSaving(true);
         try {
-          const updatedProfile = await updateCurrentUserProfile({ countryCode: form.countryCode });
-          syncProfile(updatedProfile);
-          await enterMission({ ...form, countryCode: updatedProfile.countryCode ?? form.countryCode });
-        } catch (requestError) {
-          logDevelopmentError("saving the onboarding profile", requestError);
-          if (!completionInFlightRef.current) {
-            setError(requestError instanceof Error ? requestError.message : t("onboarding.errors.profileSave"));
+          for (const church of selectedChurches) {
+            if (followedChurchIdsRef.current.has(church.id)) continue;
+            await createChurchSubscription({ churchId: church.id });
+            followedChurchIdsRef.current.add(church.id);
           }
-        } finally {
+        } catch (requestError) {
+          logDevelopmentError("following churches during onboarding", requestError);
+          setError(t("onboarding.church.followError"));
           setIsSaving(false);
+          return;
         }
+        setIsSaving(false);
+        await enterMission();
         return;
       }
     }
+  };
+
+  /** Adds or removes a church, keeping at most three. */
+  const toggleChurch = (church: ChurchSummary) => {
+    setError(null);
+    setSelectedChurches((current) => {
+      if (current.some((item) => item.id === church.id)) {
+        return current.filter((item) => item.id !== church.id);
+      }
+      if (current.length >= MAX_ONBOARDING_CHURCHES) {
+        setChurchToast(t("onboarding.church.limit", { count: MAX_ONBOARDING_CHURCHES }));
+        return current;
+      }
+      return [...current, church];
+    });
   };
 
   /** Completes the reduced onboarding contract and queues the Home celebration exactly once. */
@@ -395,6 +451,7 @@ export function ProfileSetupScreen() {
         setError(t("onboarding.errors.incomplete"));
         return;
       }
+      setChurchStepPending(false);
       queueAchievement({ type: "onboarding-complete" });
       router.replace("/");
     } catch (error) {
@@ -564,6 +621,21 @@ export function ProfileSetupScreen() {
             selectedCode={form.countryCode}
             selectedName={form.countryName}
           />
+        </ProfileSetupLayout>
+      );
+    case 5:
+      return (
+        <ProfileSetupLayout
+          {...shared}
+          description={t("onboarding.church.description")}
+          icon="church-outline"
+          nextDisabled={selectedChurches.length === 0}
+          nextLabel={t("onboarding.church.finish")}
+          stickyFooter
+          toast={{ message: churchToast, onDismiss: () => setChurchToast(undefined) }}
+          title={t("onboarding.church.title")}
+        >
+          <ChurchLocationStep onToggle={toggleChurch} selected={selectedChurches} />
         </ProfileSetupLayout>
       );
   }
