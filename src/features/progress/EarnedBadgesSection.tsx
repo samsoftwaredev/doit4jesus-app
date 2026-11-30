@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { Card } from "@/components/ui";
+import { Card, Skeleton } from "@/components/ui";
 import { logDevelopmentError } from "@/lib/development-logger";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 import { theme } from "@/theme/tokens";
@@ -152,10 +152,10 @@ function BadgeRowsSkeleton() {
           key={index}
           style={[styles.badgeSkeleton, index < 2 && styles.rowDivider]}
         >
-          <View style={styles.skeletonBadgeIcon} />
+          <Skeleton style={styles.skeletonBadgeIcon} />
           <View style={styles.skeletonBadgeCopy}>
-            <View style={styles.skeletonBadgeName} />
-            <View style={styles.skeletonBadgeDescription} />
+            <Skeleton style={styles.skeletonBadgeName} />
+            <Skeleton style={styles.skeletonBadgeDescription} />
           </View>
         </View>
       ))}

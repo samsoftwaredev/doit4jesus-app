@@ -1,10 +1,11 @@
 import Feather from "@expo/vector-icons/Feather";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { AtmosphericSafeAreaView } from "@/components/atmospheric-safe-area-view";
+import { SkeletonLines } from "@/components/ui";
 import { BackHeader } from "@/components/navigation";
 import { PrayerIntentionAvatar } from "@/features/prayer/intentions/components";
 import { fetchPrayerIntentionPrayerSummary, getPrayerIntentionTheme } from "@/features/prayer/intentions";
@@ -60,7 +61,7 @@ export function PrayerIntentionPrayerHistoryScreen() {
       />
       {isLoading ? (
         <View style={styles.state}>
-          <ActivityIndicator color={theme.rosary.colors.gold} />
+          <SkeletonLines count={5} />
         </View>
       ) : null}
       {!isLoading && error ? (

@@ -6,6 +6,7 @@ import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { DashboardProgress, LevelCatalogEntry, RecentRosaryActivity, UserRosaryStats } from "@/features/progress";
+import { Skeleton } from "@/components/ui";
 import { useAppLanguage } from "@/localization";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 import { theme } from "@/theme/tokens";
@@ -34,7 +35,8 @@ type HolyProgressCardProps = {
 function MetricValue({ error, isLoading, value }: { error: boolean; isLoading: boolean; value: string | null }) {
   const { t } = useTranslation();
   const styles = useThemedStyles(styleSheet);
-  if (isLoading) return <View accessibilityLabel={t("dashboard.holyProgress.loading")} style={styles.metricSkeleton} />;
+  if (isLoading)
+    return <Skeleton accessibilityLabel={t("dashboard.holyProgress.loading")} style={styles.metricSkeleton} />;
   if (error || value === null) return <Text style={styles.unavailable}>—</Text>;
   return <Text style={styles.metricValue}>{value}</Text>;
 }
@@ -157,7 +159,7 @@ export function HolyProgressCard({
         <View style={styles.xpSection}>
           <Text style={styles.detailLabel}>{t("dashboard.holyProgress.path")}</Text>
           {isLoadingProgress ? (
-            <View accessibilityLabel={t("dashboard.holyProgress.loadingLevel")} style={styles.detailSkeleton} />
+            <Skeleton accessibilityLabel={t("dashboard.holyProgress.loadingLevel")} style={styles.detailSkeleton} />
           ) : null}
           {!isLoadingProgress && hasXpProgress ? (
             <>
@@ -206,7 +208,10 @@ export function HolyProgressCard({
           <View style={styles.secondaryMetric}>
             <Text style={styles.detailLabel}>{t("dashboard.holyProgress.totalXp")}</Text>
             {isLoadingProgress ? (
-              <View accessibilityLabel={t("dashboard.holyProgress.loadingTotalXp")} style={styles.compactSkeleton} />
+              <Skeleton
+                accessibilityLabel={t("dashboard.holyProgress.loadingTotalXp")}
+                style={styles.compactSkeleton}
+              />
             ) : null}
             {!isLoadingProgress ? (
               <Text style={styles.secondaryValue}>{progressError ? "—" : formatPoints(totalXp, locale)}</Text>
@@ -215,7 +220,7 @@ export function HolyProgressCard({
           <View style={styles.secondaryMetric}>
             <Text style={styles.detailLabel}>{t("dashboard.holyProgress.thisWeek")}</Text>
             {isLoadingProgress ? (
-              <View accessibilityLabel={t("dashboard.holyProgress.loadingWeekly")} style={styles.compactSkeleton} />
+              <Skeleton accessibilityLabel={t("dashboard.holyProgress.loadingWeekly")} style={styles.compactSkeleton} />
             ) : null}
             {!isLoadingProgress ? (
               <Text style={styles.secondaryValue}>{progressError ? "—" : formatPoints(weeklyPoints, locale)}</Text>
@@ -224,7 +229,7 @@ export function HolyProgressCard({
           <View style={styles.secondaryMetric}>
             <Text style={styles.detailLabel}>{t("dashboard.holyProgress.recentRosary")}</Text>
             {isLoadingDetails ? (
-              <View accessibilityLabel={t("dashboard.holyProgress.loadingRecent")} style={styles.compactSkeleton} />
+              <Skeleton accessibilityLabel={t("dashboard.holyProgress.loadingRecent")} style={styles.compactSkeleton} />
             ) : null}
             {!isLoadingDetails ? (
               <Text numberOfLines={1} style={styles.latestRosaryValue}>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { Button } from "@/components/ui";
+import { Button, Skeleton } from "@/components/ui";
 import { useAchievement } from "@/features/achievements";
 import { useCurrentLocalDate } from "@/hooks";
 import { useAppLanguage } from "@/localization";
@@ -47,10 +47,10 @@ function LiturgyLoadingState() {
   const styles = useThemedStyles(styleSheet);
   return (
     <View accessibilityLabel={t("liturgy.loading")} style={styles.skeletons}>
-      <View style={[styles.skeleton, styles.headerSkeleton]} />
-      <View style={[styles.skeleton, styles.heroSkeleton]} />
-      <View style={[styles.skeleton, styles.chipsSkeleton]} />
-      <View style={[styles.skeleton, styles.readingsSkeleton]} />
+      <Skeleton style={[styles.skeleton, styles.headerSkeleton]} />
+      <Skeleton style={[styles.skeleton, styles.heroSkeleton]} />
+      <Skeleton style={[styles.skeleton, styles.chipsSkeleton]} />
+      <Skeleton style={[styles.skeleton, styles.readingsSkeleton]} />
     </View>
   );
 }

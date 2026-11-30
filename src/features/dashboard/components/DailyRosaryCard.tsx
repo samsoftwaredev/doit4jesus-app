@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
+import { Skeleton } from "@/components/ui";
 import { theme } from "@/theme/tokens";
 
 import type { RosaryReminderViewModel } from "../dashboard.types";
@@ -263,8 +264,8 @@ function RosarySkeleton() {
   const styles = useThemedStyles(styleSheet);
   return (
     <View accessibilityLabel={t("dashboard.dailyRosary.loading")} style={styles.skeleton}>
-      <View style={styles.skeletonTitle} />
-      <View style={styles.skeletonLine} />
+      <Skeleton style={styles.skeletonTitle} />
+      <Skeleton style={styles.skeletonLine} />
     </View>
   );
 }

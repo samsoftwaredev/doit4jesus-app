@@ -1,12 +1,12 @@
 import Feather from "@expo/vector-icons/Feather";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, SectionList, Text, View } from "react-native";
+import { Pressable, RefreshControl, SectionList, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PageHeader } from "@/components";
-import { Button } from "@/components/ui";
+import { Button, Skeleton } from "@/components/ui";
 import { logDevelopmentError } from "@/lib/development-logger";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 import { theme } from "@/theme/tokens";
@@ -169,11 +169,17 @@ export function ChurchServicesScreen({ now }: ChurchServicesScreenProps) {
           </Button>
         </View>
       ) : services === null ? (
-        <View style={styles.centered}>
-          <ActivityIndicator
-            accessibilityLabel={t("churches.search.searching")}
-            color={theme.colors.accent.amberLight}
-          />
+        <View accessibilityLabel={t("churches.search.searching")} accessible style={styles.skeletonList}>
+          {[0, 1, 2, 3, 4, 5].map((index) => (
+            <View key={index} style={styles.row}>
+              <Skeleton height={20} radius={10} width={20} />
+              <View style={styles.rowCopy}>
+                <Skeleton height={16} width="40%" />
+                <Skeleton height={14} width="30%" />
+                <Skeleton height={12} width="60%" />
+              </View>
+            </View>
+          ))}
         </View>
       ) : !hasAnyService ? (
         <View style={styles.centered}>
@@ -268,6 +274,7 @@ const styleSheet = createThemedStyles((theme) => ({
   },
   headerSurface: { backgroundColor: theme.colors.surface.primary },
   listContent: { paddingBottom: theme.spacing[6] },
+  skeletonList: { paddingVertical: theme.spacing[2] },
   muted: { ...theme.typography.bodySmall, color: theme.colors.text.secondary },
   noServices: {
     ...theme.typography.bodySmall,

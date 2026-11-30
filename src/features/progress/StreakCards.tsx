@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useAppLanguage } from "@/localization";
+import { Skeleton } from "@/components/ui";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 import { theme } from "@/theme/tokens";
 
@@ -34,10 +35,10 @@ export function StreakCards(props: StreakCardsProps) {
         {props.isLoading ? (
           Array.from({ length: 2 }, (_, index) => (
             <View accessibilityLabel={t("progress.loadingStreak")} key={index} style={[styles.skeleton, cardStyle]}>
-              <View style={styles.skeletonIcon} />
-              <View style={styles.skeletonLabel} />
-              <View style={styles.skeletonValue} />
-              <View style={styles.skeletonSuffix} />
+              <Skeleton style={styles.skeletonIcon} />
+              <Skeleton style={styles.skeletonLabel} />
+              <Skeleton style={styles.skeletonValue} />
+              <Skeleton style={styles.skeletonSuffix} />
             </View>
           ))
         ) : (

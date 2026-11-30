@@ -15,5 +15,7 @@ export { ResponsiveImage } from "./ResponsiveImage";
 export type { ResponsiveImageProps, ResponsiveImageSource } from "./ResponsiveImage";
 export { SacredAtmosphere } from "./SacredAtmosphere";
 export type { SacredAtmosphereProps } from "./SacredAtmosphere";
+export { Skeleton, SkeletonLines } from "./Skeleton";
+export type { SkeletonLinesProps, SkeletonProps } from "./Skeleton";
 export { SpriteSheetAnimation } from "./SpriteSheetAnimation";
 export type { SpriteSheetAnimationHandle, SpriteSheetAnimationProps } from "./SpriteSheetAnimation";

@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, type ListRenderItemInfo, Pressable, Text, 
 import { useTranslation } from "react-i18next";
 
 import type { ApprovedPrayerIntention } from "@/features/prayer/intentions";
+import { SkeletonLines } from "@/components/ui";
 import { PrayerIntentionCard } from "@/features/prayer/intentions/components";
 import { useResponsiveLayout } from "@/hooks";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
@@ -197,7 +198,7 @@ function PrayerIntentionSkeletons() {
     <View accessibilityLabel={t("intentions.loadingLabel")} style={styles.skeletonRow}>
       {[0, 1, 2].map((item) => (
         <View key={item} style={styles.skeletonCard}>
-          <ActivityIndicator color={theme.rosary.colors.gold} />
+          <SkeletonLines count={4} />
         </View>
       ))}
     </View>

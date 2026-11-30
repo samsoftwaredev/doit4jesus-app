@@ -1,7 +1,7 @@
 import Feather from "@expo/vector-icons/Feather";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
-import { Button, Card } from "@/components/ui";
+import { Button, Card, SkeletonLines } from "@/components/ui";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 import { theme } from "@/theme/tokens";
 
@@ -19,7 +19,7 @@ export function FriendsState({ actionLabel, message, onAction, title, type }: Fr
   return (
     <Card accessibilityLabel={title} fullWidth padding="lg" variant={type === "error" ? "danger" : "outlined"}>
       <View style={styles.content}>
-        {type === "loading" ? <ActivityIndicator color={theme.colors.brand.primaryLight} /> : null}
+        {type === "loading" ? <SkeletonLines count={2} /> : null}
         {type === "empty" ? (
           <Feather color={theme.colors.icon.secondary} name="users" size={theme.sizes.iconLarge} />
         ) : null}

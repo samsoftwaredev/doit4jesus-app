@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { AvatarWithCountryBadge } from "@/components/identity";
+import { Skeleton } from "@/components/ui";
 import { getProfileAvatarSource } from "@/features/profile/saints";
 import { useAppLanguage } from "@/localization";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
@@ -409,8 +410,8 @@ function LeaderboardSkeleton({
       <View accessibilityLabel={label} style={styles.podiumSkeletons}>
         {Array.from({ length: count }, (_, index) => (
           <View key={index} style={styles.podiumSkeletonEntry}>
-            <View style={styles.podiumSkeletonAvatar} />
-            <View style={styles.podiumSkeletonName} />
+            <Skeleton style={styles.podiumSkeletonAvatar} />
+            <Skeleton style={styles.podiumSkeletonName} />
           </View>
         ))}
       </View>
@@ -421,10 +422,10 @@ function LeaderboardSkeleton({
     <View accessibilityLabel={label} style={styles.skeletons}>
       {Array.from({ length: count }, (_, index) => (
         <View key={index} style={styles.skeletonRow}>
-          <View style={styles.skeletonRank} />
-          <View style={styles.skeletonAvatar} />
-          <View style={styles.skeletonName} />
-          <View style={styles.skeletonScore} />
+          <Skeleton style={styles.skeletonRank} />
+          <Skeleton style={styles.skeletonAvatar} />
+          <Skeleton style={styles.skeletonName} />
+          <Skeleton style={styles.skeletonScore} />
         </View>
       ))}
     </View>

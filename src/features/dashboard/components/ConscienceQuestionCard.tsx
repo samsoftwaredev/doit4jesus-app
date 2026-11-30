@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
+import { Skeleton } from "@/components/ui";
 import { theme } from "@/theme/tokens";
 
 import type {
@@ -211,9 +212,9 @@ function QuestionSkeleton() {
   const styles = useThemedStyles(styleSheet);
   return (
     <View accessibilityLabel={t("dashboard.conscience.loading")} style={styles.skeletons}>
-      <View style={styles.questionSkeleton} />
-      <View style={styles.questionSkeletonShort} />
-      <View style={styles.reflectionSkeleton} />
+      <Skeleton style={styles.questionSkeleton} />
+      <Skeleton style={styles.questionSkeletonShort} />
+      <Skeleton style={styles.reflectionSkeleton} />
     </View>
   );
 }

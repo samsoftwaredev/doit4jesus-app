@@ -1,13 +1,13 @@
 import Feather from "@expo/vector-icons/Feather";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { IconButton } from "@/components";
 import { AtmosphericSafeAreaView } from "@/components/atmospheric-safe-area-view";
 import { BackHeader } from "@/components/navigation";
-import { Button } from "@/components/ui";
+import { Button, SkeletonLines } from "@/components/ui";
 import {
   getPrayerIntentionTheme,
   fetchMyPrayerIntentions,
@@ -114,7 +114,7 @@ export function MyPrayerIntentionsScreen() {
         ListEmptyComponent={
           isLoading ? (
             <View style={styles.state}>
-              <ActivityIndicator color={theme.rosary.colors.gold} />
+              <SkeletonLines count={4} />
             </View>
           ) : error ? (
             <View accessibilityRole="alert" style={styles.state}>

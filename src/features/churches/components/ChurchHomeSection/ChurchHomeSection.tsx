@@ -6,7 +6,7 @@ import { useCallback, useState } from "react";
 import { AppState, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card } from "@/components/ui";
+import { Button, Card, Skeleton } from "@/components/ui";
 import { useResponsiveLayout } from "@/hooks";
 import { logDevelopmentError } from "@/lib/development-logger";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
@@ -124,7 +124,21 @@ export function ChurchHomeSection({ now }: ChurchHomeSectionProps) {
   }
 
   if (subscriptions === null) {
-    return <View accessibilityLabel={t("churches.search.searching")} style={styles.loading} />;
+    return (
+      <Card title={t("churches.home.upcomingTitle")}>
+        <View accessibilityLabel={t("churches.search.searching")} accessible style={styles.stack}>
+          {[0, 1, 2].map((index) => (
+            <View key={index} style={styles.row}>
+              <Skeleton height={20} radius={10} width={20} />
+              <View style={styles.rowCopy}>
+                <Skeleton height={16} width="70%" />
+                <Skeleton height={12} width="45%" />
+              </View>
+            </View>
+          ))}
+        </View>
+      </Card>
+    );
   }
 
   if (subscriptions.length === 0) {
@@ -298,7 +312,6 @@ const styleSheet = createThemedStyles((theme) => ({
     fontWeight: "700",
     textDecorationLine: "underline",
   },
-  loading: { minHeight: theme.sizes.touchTarget },
   muted: { ...theme.typography.bodySmall, color: theme.colors.text.secondary },
   occurrence: { ...theme.typography.body, color: theme.colors.text.primary, fontWeight: "700" },
   row: { alignItems: "center", flexDirection: "row", gap: theme.spacing[3], minWidth: 0 },

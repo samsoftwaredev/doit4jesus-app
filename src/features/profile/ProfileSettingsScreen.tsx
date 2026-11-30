@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PageHeader } from "@/components";
 import { useFloatingTabBarInset } from "@/components/navigation/FloatingTabBarInset";
 import { AtmosphericSafeAreaView } from "@/components/atmospheric-safe-area-view";
-import { Button } from "@/components/ui";
+import { Button, Skeleton } from "@/components/ui";
 import { APP_CONFIG, getLocalizedLegalUrls } from "@/config/app-config";
 import { getAppleDeletionAuthorizationCode, useAuth } from "@/features/auth";
 import {
@@ -426,16 +426,16 @@ function ProfileSkeleton() {
   return (
     <>
       <View accessibilityLabel={t("profile.loading")} style={styles.skeletonHero}>
-        <View style={styles.skeletonAvatar} />
-        <View style={styles.skeletonName} />
-        <View style={styles.skeletonLocation} />
+        <Skeleton style={styles.skeletonAvatar} />
+        <Skeleton style={styles.skeletonName} />
+        <Skeleton style={styles.skeletonLocation} />
       </View>
       <View style={styles.skeletonSection}>
-        <View style={styles.skeletonTitle} />
+        <Skeleton style={styles.skeletonTitle} />
         <View style={styles.skeletonGroup}>
-          <View style={styles.skeletonRow} />
-          <View style={styles.skeletonRow} />
-          <View style={[styles.skeletonRow, styles.skeletonLastRow]} />
+          <Skeleton style={styles.skeletonRow} />
+          <Skeleton style={styles.skeletonRow} />
+          <Skeleton style={[styles.skeletonRow, styles.skeletonLastRow]} />
         </View>
       </View>
     </>
