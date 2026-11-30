@@ -1,8 +1,11 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Tabs } from "expo-router";
+import { useEffect } from "react";
 import { type ColorValue, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
+
+import { useTourInternals } from "@/features/guide-angel/tour/TourContext";
 
 import { FloatingTabBarInsetProvider } from "./FloatingTabBarInset";
 import { useResponsiveLayout } from "@/hooks/useResponsiveLayout";
@@ -57,6 +60,25 @@ export function ResponsiveTabs() {
   const pillBottomMargin = Math.max(insets.bottom, theme.spacing[3]);
   // Screens reserve this much room so content scrolls clear of the floating pill.
   const floatingInset = isDesktop ? 0 : scaledBottomBarHeight + pillBottomMargin + theme.spacing[3];
+
+  const { setTabBarSpec } = useTourInternals();
+  useEffect(
+    /** Tells the guided tour where each tab button sits so it can ring the active one. */
+    function publishTabBarLayout() {
+      setTabBarSpec({
+        barHeight: scaledBottomBarHeight,
+        bottomMargin: pillBottomMargin,
+        gutter: theme.spacing[4],
+        isDesktop,
+        itemHeight: fontScale >= 1.3 ? theme.spacing[16] : theme.spacing[14],
+        railPaddingHorizontal: theme.spacing[3],
+        railPaddingTop: theme.spacing[5],
+        sidebarWidth: theme.sizes.sidebarWidth,
+        tabCount: 5,
+      });
+    },
+    [fontScale, isDesktop, pillBottomMargin, scaledBottomBarHeight, setTabBarSpec],
+  );
 
   return (
     <FloatingTabBarInsetProvider value={floatingInset}>

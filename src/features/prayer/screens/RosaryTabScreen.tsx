@@ -8,6 +8,7 @@ import { ScreenShell } from "@/components/screen-shell";
 import { DailyRosaryCard, JourneyWelcomeCard, LeaderboardCard } from "@/features/dashboard/components";
 import { useGlobalLeaderboards, useGlobalRosaryStats, useRosaryReminder } from "@/features/dashboard/hooks";
 import { AllMysteries, GlobalRosaryStatsCard, RosaryGuideCards } from "@/features/prayer/components";
+import { useTourTarget } from "@/features/guide-angel/tour/TourContext";
 import { RosaryGardenSection } from "@/features/prayer/rosary/garden/components";
 import type { RosaryMysteryType } from "@/features/prayer/rosary/types/rosary";
 import { useCurrentProfile } from "@/features/profile";
@@ -40,6 +41,7 @@ export function RosaryTabScreen({ initialData, scrollTarget }: RosaryTabScreenPr
   const [contentOffsetY, setContentOffsetY] = useState(0);
   const { profile } = useCurrentProfile();
   const reminder = useRosaryReminder(initialData);
+  const tourTarget = useTourTarget("tour-rosary");
   const leaderboards = useGlobalLeaderboards();
   const globalStats = useGlobalRosaryStats();
 
@@ -104,7 +106,7 @@ export function RosaryTabScreen({ initialData, scrollTarget }: RosaryTabScreenPr
   return (
     <ScreenShell description={t("rosaryTab.description")} scrollViewRef={scrollViewRef} title={t("rosaryTab.title")}>
       <View onLayout={handleContentLayout} style={styles.cards} testID="rosary-tab-cards">
-        <View testID="all-mysteries-section-container">
+        <View {...tourTarget} testID="all-mysteries-section-container">
           <AllMysteries gap={MYSTERY_COLUMN_GAP} onOpenMystery={openMystery} />
         </View>
         <View testID="rosary-guide-section-container">

@@ -487,6 +487,7 @@ export function ProfileSetupScreen() {
         <ProfileSetupLayout
           {...shared}
           description={t("language.description")}
+          guide={{ message: t("guide.onboarding.language"), pose: "wave" }}
           icon="translate"
           nextLabel={t("common.continue")}
           title={t("language.title")}
@@ -499,6 +500,7 @@ export function ProfileSetupScreen() {
         <ProfileSetupLayout
           {...shared}
           description={t("onboarding.name.description")}
+          guide={{ message: t("guide.onboarding.name"), pose: "point" }}
           icon="account-outline"
           nextDisabled={!nameValidation.valid}
           title={t("onboarding.name.title")}
@@ -525,6 +527,7 @@ export function ProfileSetupScreen() {
         <ProfileSetupLayout
           {...shared}
           description={t("onboarding.username.description")}
+          guide={{ message: t("guide.onboarding.username"), pose: "point" }}
           icon="account-search-outline"
           nextDisabled={form.username.trim() !== profile.username && usernameStatus !== "available"}
           title={t("onboarding.username.title")}
@@ -574,6 +577,7 @@ export function ProfileSetupScreen() {
         <ProfileSetupLayout
           {...shared}
           description={t("onboarding.gender.description")}
+          guide={{ message: t("guide.onboarding.gender"), pose: "point" }}
           icon="shield-crown-outline"
           nextDisabled={!form.gender}
           title={t("onboarding.gender.title")}
@@ -605,6 +609,7 @@ export function ProfileSetupScreen() {
         <ProfileSetupLayout
           {...shared}
           description={t("onboarding.country.description")}
+          guide={{ message: t("guide.onboarding.country"), pose: "point" }}
           icon="earth"
           nextDisabled={!form.countryCode}
           title={t("onboarding.country.title")}
@@ -628,6 +633,7 @@ export function ProfileSetupScreen() {
         <ProfileSetupLayout
           {...shared}
           description={t("onboarding.church.description")}
+          guide={{ message: t("guide.onboarding.church"), pose: "cheer" }}
           icon="church-outline"
           nextDisabled={selectedChurches.length === 0}
           nextLabel={t("onboarding.church.finish")}

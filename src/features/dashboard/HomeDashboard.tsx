@@ -9,6 +9,7 @@ import { getRosaryContent } from "@/features/prayer/rosary/data/localizedRosaryC
 import { getRosaryMysterySetFromContent } from "@/features/prayer/rosary/data/rosaryMysteries";
 import { getTodayRosaryMysteryType, getWeekdayLabel, localIsoDateToDate } from "@/features/prayer/rosary/data/schedule";
 import { useRosaryArtStylePreference } from "@/features/prayer/rosary/hooks/useRosaryArtStylePreference";
+import { useTourTarget } from "@/features/guide-angel/tour/TourContext";
 import { useCurrentProfile } from "@/features/profile";
 import { UserProgressSection, type UserProgressStatus } from "@/features/progress";
 import type { ScreenDataResponse } from "@/features/screen-data";
@@ -31,6 +32,7 @@ export function HomeDashboard({ initialData }: { initialData?: ScreenDataRespons
   const router = useRouter();
   const { profile } = useCurrentProfile();
   const conscience = useConscienceQuestion(initialData);
+  const tourTarget = useTourTarget("tour-home");
   const [streakStatus, setStreakStatus] = useState<UserProgressStatus>("loading");
   const hasNoStreakData = streakStatus === "unavailable";
 
@@ -66,7 +68,7 @@ export function HomeDashboard({ initialData }: { initialData?: ScreenDataRespons
           <JourneyWelcomeCard displayName={profile?.displayName ?? null} gender={profile?.gender ?? null} />
         </View>
       ) : null}
-      <View style={styles.primaryCard} testID="today-rosary-card-container">
+      <View {...tourTarget} style={styles.primaryCard} testID="today-rosary-card-container">
         <MomentForPrayer
           mysteryImageSource={todayMysterySet.imageSource}
           mysteryTitle={todayMysterySet.title}

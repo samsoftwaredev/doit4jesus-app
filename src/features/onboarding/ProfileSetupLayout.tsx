@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 
 import { AtmosphericSafeAreaView } from "@/components/atmospheric-safe-area-view";
 import { Button } from "@/components/ui";
+import { GuideMessage, type GuidePose } from "@/features/guide-angel";
 import { useResponsiveLayout } from "@/hooks/useResponsiveLayout";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 import { theme } from "@/theme/tokens";
@@ -19,6 +20,8 @@ type ProfileSetupLayoutProps = {
   children?: ReactNode;
   description: string;
   error?: string | null;
+  /** Gabi's speech bubble telling the user what to do on this step. */
+  guide?: { message: string; pose: GuidePose };
   icon: ComponentProps<typeof MaterialCommunityIcons>["name"];
   nextDisabled?: boolean;
   nextLabel?: string;
@@ -39,6 +42,7 @@ export function ProfileSetupLayout({
   children,
   description,
   error,
+  guide,
   icon,
   nextDisabled,
   nextLabel,
@@ -146,6 +150,7 @@ export function ProfileSetupLayout({
                 </View>
 
                 <View style={styles.content}>
+                  {guide ? <GuideMessage message={guide.message} pose={guide.pose} /> : null}
                   <View style={[styles.setupBody, useWideLayout && styles.setupBodyWide]}>
                     <View style={[styles.heading, useWideLayout && styles.headingWide]}>
                       <View style={styles.iconHalo}>

@@ -22,6 +22,7 @@ import { AtmosphericSafeAreaView } from "@/components/atmospheric-safe-area-view
 import { Button, Skeleton } from "@/components/ui";
 import { APP_CONFIG, getLocalizedLegalUrls } from "@/config/app-config";
 import { getAppleDeletionAuthorizationCode, useAuth } from "@/features/auth";
+import { useGuideTour } from "@/features/guide-angel/tour/TourContext";
 import {
   deleteCurrentUserProfile,
   fetchCurrentUserProfile,
@@ -64,6 +65,7 @@ export function ProfileSettingsScreen() {
   const insets = useSafeAreaInsets();
   const floatingTabBarInset = useFloatingTabBarInset();
   const router = useRouter();
+  const { start: startGuideTour } = useGuideTour();
   const { configurationError } = useAuth();
   const { colorScheme, preference } = useAppTheme();
   const { gutter, isTablet } = useResponsiveLayout();
@@ -320,6 +322,7 @@ export function ProfileSettingsScreen() {
             label={t("profile.communityGuidelines")}
             onPress={() => void openExternalUrl(legalUrls.communityGuidelines)}
           />
+          <SettingsRow icon="compass" label={t("profile.tourAgain")} onPress={startGuideTour} />
           <SettingsRow icon="info" isLast label={t("profile.appVersion")} value={appVersion} />
         </SettingsSection>
 

@@ -1,6 +1,56 @@
 export const resources = {
   en: {
     translation: {
+      guide: {
+        done: "Let's go!",
+        label: "{{name}}, your guide angel",
+        name: "Gabi",
+        next: "Next",
+        onboarding: {
+          church: "Last step! Pick your church so I can remind you about Mass times. You're almost there!",
+          country: "Where are you praying from? Choose your country and join the team!",
+          gender: "Pick the companion who will walk with you on your journey.",
+          language: "Hi, I'm Gabi, your guide! Pick your language and I'll show you around.",
+          name: "Nice to meet you! Tell me what everyone should call you.",
+          username: "Choose a username. Your friends will find you with it!",
+        },
+        skip: "Skip tour",
+        tour: {
+          community: {
+            message:
+              "This is Community! See how you and your friends rank each week, add new friends, and pray with intentions others share.",
+            title: "Community",
+          },
+          done: {
+            message: "That's the whole app! I'll be right here whenever you need me. Now go and pray!",
+            title: "You're all set!",
+          },
+          home: {
+            message:
+              "This is Home, your daily starting point. Today's Rosary is right here, with church times and a reflection below it.",
+            title: "Home",
+          },
+          mass: {
+            message:
+              "This is Mass! See the upcoming services at your churches, then read today's Mass readings and Scripture.",
+            title: "Mass",
+          },
+          profile: {
+            message:
+              "This is Profile! Your badges and level live here, along with your settings. Replay this tour anytime from the About section.",
+            title: "Profile",
+          },
+          rosary: {
+            message:
+              "This is Rosary! Choose any mystery to pray, grow your Rosary Garden, and see who is praying around the world.",
+            title: "Rosary",
+          },
+          welcome: {
+            message: "I'm Gabi! Let me fly you around the app and show you what each section is for.",
+            title: "Welcome aboard!",
+          },
+        },
+      },
       common: {
         back: "Back",
         cancel: "Cancel",
@@ -1384,6 +1434,7 @@ export const resources = {
         aboutUs: "About Us",
         account: "Account",
         appVersion: "App Version",
+        tourAgain: "Take the tour again with Gabi",
         appearance: "Appearance",
         appearanceSection: "Appearance",
         appearanceValue: {
@@ -1586,6 +1637,56 @@ export const resources = {
   },
   es: {
     translation: {
+      guide: {
+        done: "¡Vamos!",
+        label: "{{name}}, tu ángel guía",
+        name: "Gabi",
+        next: "Siguiente",
+        onboarding: {
+          church: "¡Último paso! Elige tu iglesia para recordarte los horarios de Misa. ¡Ya casi terminas!",
+          country: "¿Desde dónde rezas? ¡Elige tu país y únete al equipo!",
+          gender: "Elige al compañero que caminará contigo en tu camino.",
+          language: "¡Hola, soy Gabi, tu guía! Elige tu idioma y te muestro todo.",
+          name: "¡Mucho gusto! Dime cómo quieres que todos te llamen.",
+          username: "Elige un nombre de usuario. ¡Tus amigos te encontrarán con él!",
+        },
+        skip: "Omitir recorrido",
+        tour: {
+          community: {
+            message:
+              "¡Esta es Comunidad! Mira cómo van tú y tus amigos cada semana, agrega amigos y reza con las intenciones de otros.",
+            title: "Comunidad",
+          },
+          done: {
+            message: "¡Eso es toda la app! Estaré aquí cuando me necesites. ¡Ahora ve a rezar!",
+            title: "¡Todo listo!",
+          },
+          home: {
+            message:
+              "Este es Inicio, tu punto de partida diario. Aquí está el Rosario de hoy, con los horarios de la iglesia y una reflexión debajo.",
+            title: "Inicio",
+          },
+          mass: {
+            message:
+              "¡Esta es Misa! Mira los próximos servicios en tus iglesias y lee las lecturas y la Escritura de la Misa de hoy.",
+            title: "Misa",
+          },
+          profile: {
+            message:
+              "¡Este es Perfil! Aquí viven tus insignias y tu nivel, junto con tus ajustes. Puedes repetir este recorrido cuando quieras desde Acerca de.",
+            title: "Perfil",
+          },
+          rosary: {
+            message:
+              "¡Este es Rosario! Elige cualquier misterio para rezar, cultiva tu Jardín del Rosario y mira quién reza en el mundo.",
+            title: "Rosario",
+          },
+          welcome: {
+            message: "¡Soy Gabi! Déjame volar contigo por la app y mostrarte para qué sirve cada sección.",
+            title: "¡Bienvenido a bordo!",
+          },
+        },
+      },
       common: {
         back: "Atrás",
         cancel: "Cancelar",
@@ -2973,6 +3074,7 @@ export const resources = {
         aboutUs: "Quiénes somos",
         account: "Cuenta",
         appVersion: "Versión de la aplicación",
+        tourAgain: "Repetir el recorrido con Gabi",
         appearance: "Apariencia",
         appearanceSection: "Apariencia",
         appearanceValue: {

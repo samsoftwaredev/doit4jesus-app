@@ -8,6 +8,7 @@ import { IconButton, PageHeader } from "@/components";
 import { useFloatingTabBarInset } from "@/components/navigation/FloatingTabBarInset";
 import { AtmosphericSafeAreaView } from "@/components/atmospheric-safe-area-view";
 import { Button } from "@/components/ui";
+import { useTourTarget } from "@/features/guide-angel/tour/TourContext";
 import { usePublicPrayerIntentions } from "@/features/dashboard/hooks";
 import { PrayersByOthers } from "@/features/prayer/components";
 import { FriendsList, FriendsState, PendingRequestsCard, RosaryLeaderboardCard } from "@/features/friends/components";
@@ -61,6 +62,7 @@ function FriendsScreenContent({ initialData }: { initialData?: ScreenDataRespons
     requestsSection ? parseFriendRequestsPage(requestsSection.data, requestsSection.meta) : undefined,
   );
   const prayerIntentions = usePublicPrayerIntentions();
+  const tourTarget = useTourTarget("tour-community");
   const { contentWidth, gutter, isDesktop, isLargeText } = useResponsiveLayout();
   const floatingTabBarInset = useFloatingTabBarInset();
   const useColumns = isDesktop && contentWidth >= 900 && !isLargeText;
@@ -111,34 +113,36 @@ function FriendsScreenContent({ initialData }: { initialData?: ScreenDataRespons
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {leaderboard.isLoading ? (
-          <FriendsState
-            message={t("friends.loadingLeaderboard")}
-            title={t("friends.leaderboard.title")}
-            type="loading"
-          />
-        ) : null}
-        {leaderboard.error ? (
-          <FriendsState
-            actionLabel={t("profile.tryAgain")}
-            message={leaderboard.error}
-            onAction={() => void leaderboard.reload()}
-            title={t("friends.leaderboard.loadError")}
-            type="error"
-          />
-        ) : null}
-        {leaderboard.leaderboard && !leaderboard.isLoading && !leaderboard.error ? (
-          leaderboard.leaderboard.entries.length ? (
-            <RosaryLeaderboardCard
-              leaderboard={leaderboard.leaderboard}
-              onAddFriends={openAddFriend}
-              onPressFriend={openFriend}
-              onViewFullLeaderboard={() => router.push("/friends/leaderboard")}
+        <View {...tourTarget} testID="community-leaderboard-section">
+          {leaderboard.isLoading ? (
+            <FriendsState
+              message={t("friends.loadingLeaderboard")}
+              title={t("friends.leaderboard.title")}
+              type="loading"
             />
-          ) : (
-            <FriendsState message={t("friends.noRosaries")} title={t("friends.leaderboard.title")} type="empty" />
-          )
-        ) : null}
+          ) : null}
+          {leaderboard.error ? (
+            <FriendsState
+              actionLabel={t("profile.tryAgain")}
+              message={leaderboard.error}
+              onAction={() => void leaderboard.reload()}
+              title={t("friends.leaderboard.loadError")}
+              type="error"
+            />
+          ) : null}
+          {leaderboard.leaderboard && !leaderboard.isLoading && !leaderboard.error ? (
+            leaderboard.leaderboard.entries.length ? (
+              <RosaryLeaderboardCard
+                leaderboard={leaderboard.leaderboard}
+                onAddFriends={openAddFriend}
+                onPressFriend={openFriend}
+                onViewFullLeaderboard={() => router.push("/friends/leaderboard")}
+              />
+            ) : (
+              <FriendsState message={t("friends.noRosaries")} title={t("friends.leaderboard.title")} type="empty" />
+            )
+          ) : null}
+        </View>
 
         <View style={[styles.sections, useColumns && styles.sectionsWide]}>
           <View style={[styles.section, useColumns && styles.sectionWide]}>

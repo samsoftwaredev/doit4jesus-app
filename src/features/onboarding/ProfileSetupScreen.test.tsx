@@ -65,6 +65,17 @@ jest.mock("./useDeviceLocation", () => ({
   getDeviceLocation: (...args: unknown[]) => mockGetLocation(...args),
 }));
 
+jest.mock("@/features/guide-angel", () => {
+  const { Text, View } = jest.requireActual("react-native");
+  return {
+    GuideMessage: ({ message, pose }: { message: string; pose: string }) => (
+      <View testID={`mock-guide-${pose}`}>
+        <Text>{message}</Text>
+      </View>
+    ),
+  };
+});
+
 jest.mock("@/features/churches/components/ChurchDiscoveryGlobe", () => {
   const { View } = jest.requireActual("react-native");
   return { ChurchDiscoveryGlobe: () => <View testID="mock-church-globe" /> };
@@ -211,6 +222,8 @@ describe("required profile setup", () => {
 
     expect(await screen.findByRole("header", { name: "Choose your language" })).toBeTruthy();
     expect(screen.getByLabelText("Step 1 of 6")).toBeTruthy();
+    expect(screen.getByText("Hi, I'm Gabi, your guide! Pick your language and I'll show you around.")).toBeTruthy();
+    expect(screen.getByTestId("mock-guide-wave")).toBeTruthy();
 
     await fireEvent.press(screen.getByRole("radio", { name: "Español" }));
     expect(await screen.findByRole("header", { name: "Elige tu idioma" })).toBeTruthy();
@@ -229,9 +242,11 @@ describe("required profile setup", () => {
     });
 
     expect(screen.getByText("Which country will you represent?")).toBeTruthy();
+    expect(screen.getByText("Where are you praying from? Choose your country and join the team!")).toBeTruthy();
     await fireEvent.press(screen.getByLabelText("Previous setup step"));
 
     expect(screen.getByText("Who do you identify as?")).toBeTruthy();
+    expect(screen.getByText("Pick the companion who will walk with you on your journey.")).toBeTruthy();
   });
 
   it("requires first and last names, explains invalid input, and saves a normalized name", async () => {
@@ -493,6 +508,8 @@ describe("required profile setup", () => {
     await renderSetup(completeProfile);
 
     expect(await screen.findByText("Find your church")).toBeTruthy();
+    expect(screen.getByText(/Last step! Pick your church/)).toBeTruthy();
+    expect(screen.getByTestId("mock-guide-cheer")).toBeTruthy();
     expect(screen.getByTestId("profile-setup-next").props.accessibilityState.disabled).toBe(true);
   });
 

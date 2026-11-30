@@ -37,6 +37,12 @@ jest.mock("./components/ProfileProgressSection", () => {
   return { ProfileProgressSection: () => <Text>Badges and Progress</Text> };
 });
 
+const mockStartGuideTour = jest.fn();
+jest.mock("@/features/guide-angel/tour/TourContext", () => ({
+  useGuideTour: () => ({ isActive: false, start: mockStartGuideTour }),
+  useTourTarget: () => ({ collapsable: false, ref: jest.fn() }),
+}));
+
 jest.mock("@/lib/supabase", () => ({
   supabase: {
     auth: {
@@ -121,6 +127,14 @@ describe("Profile settings", () => {
     expect(hero).toBeGreaterThan(-1);
     expect(progress).toBeGreaterThan(hero);
     expect(profileSection).toBeGreaterThan(progress);
+  });
+
+  it("lets the user replay Gabi's tour from the About section", async () => {
+    await renderProfile();
+
+    await fireEvent.press(screen.getByText("Take the tour again with Gabi"));
+
+    expect(mockStartGuideTour).toHaveBeenCalledTimes(1);
   });
 
   it("places the destructive account action in the final danger zone", async () => {

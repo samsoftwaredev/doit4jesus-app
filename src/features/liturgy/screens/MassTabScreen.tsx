@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { ScreenShell } from "@/components/screen-shell";
 import { ChurchHomeSection } from "@/features/churches";
+import { useTourTarget } from "@/features/guide-angel/tour/TourContext";
 import { localIsoDateToDate } from "@/features/prayer/rosary/data/schedule";
 import { fetchScreenData } from "@/features/screen-data";
 import type { ScreenDataResponse } from "@/features/screen-data";
@@ -16,6 +17,7 @@ import { DailyLiturgyDashboard } from "./DailyLiturgyScreen";
 /** Mass tab: upcoming services at the user's churches, then the Daily Mass and today's Scripture readings. */
 export function MassTabScreen() {
   const { t } = useTranslation();
+  const tourTarget = useTourTarget("tour-mass");
   const currentLocalDate = useCurrentLocalDate();
   const today = useMemo(() => localIsoDateToDate(currentLocalDate), [currentLocalDate]);
   const [initialData, setInitialData] = useState<ScreenDataResponse>();
@@ -49,7 +51,7 @@ export function MassTabScreen() {
   return (
     <ScreenShell description={t("massTab.description")} title={t("massTab.title")}>
       <View style={{ gap: theme.spacing[4], paddingBottom: theme.spacing[4] }} testID="mass-tab-cards">
-        <View testID="church-home-section-container">
+        <View {...tourTarget} testID="church-home-section-container">
           <ChurchHomeSection />
         </View>
         {isInitialLoadSettled ? (
