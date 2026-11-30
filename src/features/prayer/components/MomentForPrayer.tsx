@@ -68,7 +68,6 @@ function TodayRosaryCard({
       <LinearGradient colors={theme.colors.gradients.mysteryImage} style={StyleSheet.absoluteFill} />
       <View style={styles.todayContent}>
         <View style={styles.todayLabel}>
-          <Feather accessible={false} color={theme.rosary.colors.gold} name="calendar" size={theme.sizes.iconSmall} />
           <Text style={styles.sectionLabel}>{t("prayer.todaysRosary")}</Text>
         </View>
         <Text style={styles.todayTitle}>{mysteryTitle}</Text>

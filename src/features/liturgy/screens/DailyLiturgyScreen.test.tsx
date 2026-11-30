@@ -228,10 +228,10 @@ describe("DailyLiturgyDashboard", () => {
     await render(<DailyLiturgyDashboard />);
     await waitFor(() => expect(screen.getByText("Mt 22:34-40")).toBeTruthy());
 
-    const toggle = screen.getByLabelText("Expand GOSPEL, Mt 22:34-40");
+    const toggle = screen.getByLabelText("Expand Gospel, Mt 22:34-40");
     await fireEvent.press(toggle);
 
-    const scrollView = screen.getByLabelText("GOSPEL, Mt 22:34-40, Scripture text");
+    const scrollView = screen.getByLabelText("Gospel, Mt 22:34-40, Scripture text");
     await fireEvent(scrollView, "layout", { nativeEvent: { layout: { height: 300 } } });
     await fireEvent(scrollView, "contentSizeChange", 0, 300);
 
@@ -275,8 +275,8 @@ describe("DailyLiturgyDashboard", () => {
     await render(<DailyLiturgyDashboard />);
     await waitFor(() => expect(screen.getByText("Mt 22:34-40")).toBeTruthy());
 
-    await fireEvent.press(screen.getByLabelText("Expand GOSPEL, Mt 22:34-40"));
-    const scrollView = screen.getByLabelText("GOSPEL, Mt 22:34-40, Scripture text");
+    await fireEvent.press(screen.getByLabelText("Expand Gospel, Mt 22:34-40"));
+    const scrollView = screen.getByLabelText("Gospel, Mt 22:34-40, Scripture text");
     await fireEvent(scrollView, "layout", { nativeEvent: { layout: { height: 300 } } });
     await fireEvent(scrollView, "contentSizeChange", 0, 300);
     await fireEvent.press(screen.getByText("Mark as Read"));
@@ -299,8 +299,8 @@ describe("DailyLiturgyDashboard", () => {
     await render(<DailyLiturgyDashboard />);
     await waitFor(() => expect(screen.getByText("Mt 22:34-40")).toBeTruthy());
 
-    await fireEvent.press(screen.getByLabelText("Expand GOSPEL, Mt 22:34-40"));
-    const scrollView = screen.getByLabelText("GOSPEL, Mt 22:34-40, Scripture text");
+    await fireEvent.press(screen.getByLabelText("Expand Gospel, Mt 22:34-40"));
+    const scrollView = screen.getByLabelText("Gospel, Mt 22:34-40, Scripture text");
     await fireEvent(scrollView, "layout", { nativeEvent: { layout: { height: 300 } } });
     await fireEvent(scrollView, "contentSizeChange", 0, 300);
     await fireEvent.press(screen.getByText("Mark as Read"));

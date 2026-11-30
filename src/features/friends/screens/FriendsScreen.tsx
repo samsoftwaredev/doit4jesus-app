@@ -8,6 +8,8 @@ import { IconButton, PageHeader } from "@/components";
 import { useFloatingTabBarInset } from "@/components/navigation/FloatingTabBarInset";
 import { AtmosphericSafeAreaView } from "@/components/atmospheric-safe-area-view";
 import { Button } from "@/components/ui";
+import { usePublicPrayerIntentions } from "@/features/dashboard/hooks";
+import { PrayersByOthers } from "@/features/prayer/components";
 import { FriendsList, FriendsState, PendingRequestsCard, RosaryLeaderboardCard } from "@/features/friends/components";
 import { useFriendRequests, useFriends, useRosaryLeaderboard } from "@/features/friends/friends.hooks";
 import { parseFriendRequestsPage, parseFriendsLeaderboardData, parseFriendsPage } from "@/features/friends/friends.api";
@@ -58,6 +60,7 @@ function FriendsScreenContent({ initialData }: { initialData?: ScreenDataRespons
     "incoming",
     requestsSection ? parseFriendRequestsPage(requestsSection.data, requestsSection.meta) : undefined,
   );
+  const prayerIntentions = usePublicPrayerIntentions();
   const { contentWidth, gutter, isDesktop, isLargeText } = useResponsiveLayout();
   const floatingTabBarInset = useFloatingTabBarInset();
   const useColumns = isDesktop && contentWidth >= 900 && !isLargeText;
@@ -205,6 +208,21 @@ function FriendsScreenContent({ initialData }: { initialData?: ScreenDataRespons
               </Button>
             ) : null}
           </View>
+        </View>
+        <View style={styles.section} testID="prayers-by-others-section-container">
+          <PrayersByOthers
+            errorMessage={prayerIntentions.intentionsError}
+            hasMore={prayerIntentions.hasMoreIntentions}
+            intentions={prayerIntentions.intentions}
+            isLoading={prayerIntentions.isLoadingIntentions}
+            isLoadingMore={prayerIntentions.isLoadingMoreIntentions}
+            onCreateIntention={prayerIntentions.createIntention}
+            onLoadMore={prayerIntentions.loadMoreIntentions}
+            onOpenIntention={prayerIntentions.openIntention}
+            onOpenMyIntentions={prayerIntentions.openMyIntentions}
+            onRetry={prayerIntentions.loadIntentions}
+            onSeeAll={prayerIntentions.seeAllIntentions}
+          />
         </View>
       </ScrollView>
     </AtmosphericSafeAreaView>

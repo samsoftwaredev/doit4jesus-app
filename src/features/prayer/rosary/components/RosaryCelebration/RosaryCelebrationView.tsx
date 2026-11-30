@@ -72,7 +72,7 @@ export function RosaryCelebrationView({
   const number = (value: number | null) => (value === null ? "—" : new Intl.NumberFormat(locale).format(value));
   const isRecord = stats?.isNewRecord === true;
   const streak = stats?.currentStreak ?? null;
-  const streakCaption = t("rosary.celebration.dayStreak", { count: streak ?? 0 }).toUpperCase();
+  const streakCaption = t("rosary.celebration.dayStreak", { count: streak ?? 0 });
   const emblemSize = Math.min(width * 0.82, 340);
 
   const highlights = [
@@ -92,7 +92,7 @@ export function RosaryCelebrationView({
       <SafeAreaView style={styles.safe}>
         <View style={styles.topBar}>
           <Text accessibilityRole="header" style={styles.title}>
-            {t("rosary.completion.title").toUpperCase()}
+            {t("rosary.completion.title")}
           </Text>
           <Pressable
             accessibilityLabel={t("rosary.celebration.nextLabel")}
@@ -189,7 +189,7 @@ export function RosaryCelebrationView({
           site={APP_CONFIG.inviteUrl.replace(/^https?:\/\//, "")}
           streak={number(streak)}
           streakCaption={streakCaption}
-          title={t("rosary.completion.title").toUpperCase()}
+          title={t("rosary.completion.title")}
         />
       </View>
     </View>
@@ -232,7 +232,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
     letterSpacing: 1,
-    textTransform: "uppercase",
   },
   statValueRow: { alignItems: "center", flexDirection: "row", gap: 6 },
   statEmoji: { fontSize: 22 },

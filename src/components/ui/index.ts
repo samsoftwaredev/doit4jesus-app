@@ -2,6 +2,8 @@ export { Button } from "./Button";
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./Button";
 export { Card } from "./Card";
 export type { CardPadding, CardProps, CardVariant } from "./Card";
+export { CardHeading } from "./CardHeading";
+export type { CardHeadingProps } from "./CardHeading";
 export { Confetti } from "./Confetti";
 export type { ConfettiProps } from "./Confetti";
 export { AchievementAlert } from "./AchievementAlert";

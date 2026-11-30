@@ -1,4 +1,4 @@
-export { HolyProgressDashboard } from "./HolyProgressDashboard";
+export { HomeDashboard } from "./HomeDashboard";
 export {
   getConscienceQuestion,
   getLifetimeGlobalLeaderboard,

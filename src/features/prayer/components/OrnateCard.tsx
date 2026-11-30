@@ -2,6 +2,7 @@ import type { PropsWithChildren } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import { View } from "react-native";
 
+import { cardChrome } from "@/components/ui/Card/cardChrome";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 
 type OrnateCardProps = PropsWithChildren<{
@@ -26,9 +27,7 @@ const styleSheet = createThemedStyles((theme) => ({
   bottomLeft: { borderRightWidth: 0, borderTopWidth: 0, bottom: theme.spacing[2], left: theme.spacing[2] },
   bottomRight: { borderLeftWidth: 0, borderTopWidth: 0, bottom: theme.spacing[2], right: theme.spacing[2] },
   card: {
-    borderColor: "rgba(230, 186, 100, 0.62)",
-    borderRadius: theme.radii.xl,
-    borderWidth: theme.rosary.borderWidths.goldHairline,
+    ...cardChrome(theme),
     overflow: "hidden",
     position: "relative",
   },

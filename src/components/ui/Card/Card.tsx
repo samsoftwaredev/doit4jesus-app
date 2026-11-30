@@ -1,7 +1,11 @@
+import Feather from "@expo/vector-icons/Feather";
 import { Text, View } from "react-native";
+
+import { useAppTheme } from "@/theme/AppThemeProvider";
 
 import { useThemedStyles } from "@/theme/createThemedStyles";
 
+import { cardIconProps } from "./cardChrome";
 import { cardPaddingStyles, cardVariantConfig, styles as styleSheet } from "./Card.styles";
 import type { CardProps } from "./Card.types";
 
@@ -9,6 +13,7 @@ import type { CardProps } from "./Card.types";
 export function Card({
   children,
   title,
+  icon,
   subtitle,
   header,
   headerRight,
@@ -28,6 +33,8 @@ export function Card({
 }: CardProps) {
   const styles = useThemedStyles(styleSheet);
   const variantStyle = cardVariantConfig[variant];
+  const { theme } = useAppTheme();
+  const iconProps = cardIconProps(theme);
   const hasStandardHeader = Boolean(title || subtitle || headerRight);
 
   return (
@@ -51,9 +58,12 @@ export function Card({
         <View style={[styles.header, styles.standardHeader, cardPaddingStyles[padding], headerStyle]}>
           <View style={styles.headerCopy}>
             {title ? (
-              <Text accessibilityRole="header" style={[styles.title, titleStyle]}>
-                {title}
-              </Text>
+              <View style={styles.titleRow}>
+                {icon ? <Feather accessible={false} color={iconProps.color} name={icon} size={iconProps.size} /> : null}
+                <Text accessibilityRole="header" style={[styles.title, styles.titleText, titleStyle]}>
+                  {title}
+                </Text>
+              </View>
             ) : null}
             {subtitle ? <Text style={[styles.subtitle, subtitleStyle]}>{subtitle}</Text> : null}
           </View>

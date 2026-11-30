@@ -38,7 +38,7 @@ export function RosaryLeaderboardCard({
       header={
         <View style={styles.header}>
           <Text accessibilityRole="header" style={styles.heading}>
-            {t("friends.leaderboard.title").toUpperCase()}
+            {t("friends.leaderboard.title")}
           </Text>
           <Pressable
             accessibilityLabel={t("friends.leaderboard.periodLabel", { period: periodLabel })}

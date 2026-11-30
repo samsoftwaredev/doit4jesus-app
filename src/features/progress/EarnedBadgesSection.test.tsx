@@ -31,7 +31,7 @@ const badgeCatalog = [
   makeBadge("First Rosary", "FIRST_ROSARY", "2026-04-01T12:00:00.000Z"),
   makeBadge("Second Badge", "SECOND", "2026-03-01T12:00:00.000Z"),
   makeBadge("Third Badge", "THIRD", "2026-02-01T12:00:00.000Z"),
-  makeBadge("Locked Badge", "LOCKED", null),
+  makeBadge("Locked Badge", "Locked", null),
 ];
 
 describe("EarnedBadgesSection", () => {
@@ -43,7 +43,7 @@ describe("EarnedBadgesSection", () => {
   it("renders the three most recent earned badges and opens the complete catalog", async () => {
     await render(<EarnedBadgesSection />);
 
-    expect(screen.getByRole("header", { name: "BADGES" })).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Badges" })).toBeTruthy();
     expect(await screen.findByText("First Rosary")).toBeTruthy();
     expect(screen.getByText("Second Badge")).toBeTruthy();
     expect(screen.getByText("Third Badge")).toBeTruthy();
@@ -67,7 +67,7 @@ describe("EarnedBadgesSection", () => {
   });
 
   it("shows the compact empty state when no badges have been earned", async () => {
-    mockFetchBadgeCatalog.mockResolvedValue([makeBadge("Locked Badge", "LOCKED", null)]);
+    mockFetchBadgeCatalog.mockResolvedValue([makeBadge("Locked Badge", "Locked", null)]);
 
     await render(<EarnedBadgesSection />);
 

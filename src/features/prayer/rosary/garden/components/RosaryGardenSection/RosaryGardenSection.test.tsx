@@ -119,7 +119,7 @@ describe("RosaryGardenSection", () => {
     expect(within(gardenCard).getByRole("header", { name: "Rosary Garden" })).toBeTruthy();
     expect(within(gardenCard).getByText("August 2026")).toBeTruthy();
     expect(within(gardenCard).getByLabelText("Monthly Rosary Garden calendar")).toBeTruthy();
-    expect(within(gardenCard).getByText("CURRENT STREAK")).toBeTruthy();
+    expect(within(gardenCard).getByText("Current Streak")).toBeTruthy();
     expect(within(gardenCard).getByRole("button", { name: "Pray today's rosary" })).toBeTruthy();
     expect(screen.queryByLabelText("Devotional quote from Our Lady of Fatima")).toBeNull();
     expect(screen.queryByText("Plant Today’s Flower")).toBeNull();
@@ -178,7 +178,7 @@ describe("RosaryGardenSection", () => {
       StyleSheet.flatten(screen.getByText("Complete a rosary each day\nto make the garden bloom.").props.style).color,
     ).toBe(secondaryText);
     expect(StyleSheet.flatten(screen.getByText("August 2026").props.style).color).toBe(primaryText);
-    expect(StyleSheet.flatten(screen.getByText("CURRENT STREAK").props.style).color).toBe(secondaryText);
+    expect(StyleSheet.flatten(screen.getByText("Current Streak").props.style).color).toBe(secondaryText);
     expect(
       StyleSheet.flatten(within(screen.getByLabelText("Current streak 1 days")).getByText("1").props.style).color,
     ).toBe(primaryText);
@@ -208,7 +208,7 @@ describe("RosaryGardenSection", () => {
       StyleSheet.flatten(screen.getByText("Complete a rosary each day\nto make the garden bloom.").props.style).color,
     ).toBe("#D3E2DD");
     expect(StyleSheet.flatten(screen.getByText("August 2026").props.style).color).toBe(darkTheme.colors.text.white);
-    expect(StyleSheet.flatten(screen.getByText("CURRENT STREAK").props.style).color).toBe(darkTheme.colors.text.muted);
+    expect(StyleSheet.flatten(screen.getByText("Current Streak").props.style).color).toBe(darkTheme.colors.text.muted);
     expect(darkTheme.colors.gradients.prayButton).toEqual(["#276EEA", "#154FAE"]);
   });
 

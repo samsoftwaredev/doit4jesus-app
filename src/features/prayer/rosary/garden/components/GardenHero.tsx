@@ -28,10 +28,6 @@ export function GardenHero() {
     >
       <View style={[styles.copyArea, isLargeText && styles.copyAreaLargeText]}>
         <View style={styles.titleRow}>
-          <View accessible={false} style={styles.rosaryIcon}>
-            <Feather color={theme.rosary.colors.goldBright} name="circle" size={theme.sizes.iconSmall} />
-            <Feather color={theme.rosary.colors.goldBright} name="plus" size={theme.sizes.iconSmall} />
-          </View>
           <Text accessibilityRole="header" style={[styles.title, compact && styles.compactTitle]}>
             {t("rosary.garden.title")}
           </Text>

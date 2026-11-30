@@ -2,6 +2,7 @@ import type { ViewStyle } from "react-native";
 
 import { createThemedStyles, createThemedValue } from "@/theme/createThemedStyles";
 
+import { cardChrome, cardTitleStyle } from "./cardChrome";
 import type { CardPadding, CardVariant } from "./Card.types";
 
 type CardVariantConfig = {
@@ -15,17 +16,17 @@ export const cardVariantConfig = createThemedValue(
     ({
       default: {
         backgroundColor: theme.colors.surface.navy,
-        borderColor: theme.colors.border.default,
+        borderColor: theme.colors.gold.strong,
         shadow: theme.shadows.none,
       },
       elevated: {
         backgroundColor: theme.colors.surface.navy,
-        borderColor: theme.colors.border.default,
+        borderColor: theme.colors.gold.strong,
         shadow: theme.shadows.small,
       },
       outlined: {
         backgroundColor: theme.colors.surface.tertiary,
-        borderColor: theme.colors.border.strong,
+        borderColor: theme.colors.gold.strong,
         shadow: theme.shadows.none,
       },
       success: {
@@ -69,8 +70,7 @@ export const cardPaddingStyles = createThemedStyles((theme) => ({
 export const styles = createThemedStyles((theme) => ({
   card: {
     alignSelf: "stretch",
-    borderRadius: theme.radii.md,
-    borderWidth: theme.borderWidths.thin,
+    ...cardChrome(theme),
     flexGrow: 1,
     flexShrink: 1,
     maxWidth: "100%",
@@ -99,7 +99,16 @@ export const styles = createThemedStyles((theme) => ({
     minWidth: theme.spacing[0],
   },
   title: {
-    ...theme.typography.heading3,
+    ...cardTitleStyle(theme),
+  },
+  titleRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: theme.spacing[2],
+    minWidth: theme.spacing[0],
+  },
+  titleText: {
+    flexShrink: 1,
   },
   subtitle: {
     ...theme.typography.bodySmall,

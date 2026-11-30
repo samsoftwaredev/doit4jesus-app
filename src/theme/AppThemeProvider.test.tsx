@@ -62,7 +62,7 @@ describe("AppThemeProvider", () => {
     expect(parseTextSizePreference(storedValue)).toBe(100);
   });
 
-  it.each([null, "sepia", "", "LIGHT"])("falls back to System for %p storage", async (storedValue) => {
+  it.each([null, "sepia", "", "Light"])("falls back to System for %p storage", async (storedValue) => {
     mockGetItem.mockResolvedValue(storedValue);
 
     const { result } = await renderHook(() => useAppTheme(), { wrapper: AppThemeProvider });

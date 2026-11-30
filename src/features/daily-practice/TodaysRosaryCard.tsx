@@ -15,7 +15,7 @@ export function TodaysRosaryCard({ onPress, style, testID }: DailyPracticeCardPr
   return (
     <Card
       footer={
-        <Button fullWidth onPress={onPress} variant="success">
+        <Button fullWidth onPress={onPress} variant="primary">
           {t("formation.dailyPractice.rosary.action")}
         </Button>
       }
@@ -23,7 +23,7 @@ export function TodaysRosaryCard({ onPress, style, testID }: DailyPracticeCardPr
       subtitle={t("formation.dailyPractice.rosary.subtitle")}
       testID={testID}
       title={t("formation.dailyPractice.rosary.title")}
-      variant="success"
+      variant="default"
     >
       <Image
         accessible={false}

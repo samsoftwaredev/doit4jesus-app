@@ -15,13 +15,14 @@ export function MassTimesCard({ onPress, style, testID }: DailyPracticeCardProps
   return (
     <Card
       footer={
-        <Button fullWidth onPress={onPress} variant="info">
+        <Button fullWidth onPress={onPress} variant="primary">
           {t("formation.dailyPractice.mass.action")}
         </Button>
       }
       style={style}
       subtitle={t("formation.dailyPractice.mass.subtitle")}
       testID={testID}
+      icon="calendar"
       title={t("formation.dailyPractice.mass.title")}
       variant="default"
     >

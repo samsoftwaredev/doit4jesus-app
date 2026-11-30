@@ -1,11 +1,11 @@
-import Feather from "@expo/vector-icons/Feather";
 import { LinearGradient } from "expo-linear-gradient";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { AvatarWithCountryBadge } from "@/components/identity";
-import { Skeleton } from "@/components/ui";
+import { CardHeading, Skeleton } from "@/components/ui";
+import { cardChrome } from "@/components/ui/Card/cardChrome";
 import { getProfileAvatarSource } from "@/features/profile/saints";
 import { useAppLanguage } from "@/localization";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
@@ -91,12 +91,7 @@ export function LeaderboardCard({
       start={{ x: 0, y: 0 }}
       style={styles.card}
     >
-      <View style={styles.titleRow}>
-        <Feather accessible={false} color={theme.colors.gold.pale} name="award" size={theme.sizes.iconMedium} />
-        <Text accessibilityRole="header" style={styles.title}>
-          {t("dashboard.leaderboard.heading")}
-        </Text>
-      </View>
+      <CardHeading icon="award" title={t("dashboard.leaderboard.heading")} />
       <Text style={styles.subtitle}>{t("dashboard.leaderboard.subtitle")}</Text>
 
       <View style={styles.boardSection}>
@@ -440,9 +435,7 @@ const styleSheet = createThemedStyles((theme) => ({
     fontFamily: theme.fontFamilies.devotional,
   },
   card: {
-    borderColor: theme.colors.gold.strong,
-    borderRadius: theme.radii.xl,
-    borderWidth: theme.borderWidths.thin,
+    ...cardChrome(theme),
     gap: theme.spacing[3],
     overflow: "hidden",
     padding: theme.spacing[4],

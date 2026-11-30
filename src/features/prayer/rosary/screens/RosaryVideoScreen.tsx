@@ -173,7 +173,7 @@ export function RosaryVideoScreen({
   /** Closes the celebration and goes home to the Rosary Garden. */
   const exitToGarden = useCallback(() => {
     setCelebrationVisible(false);
-    router.replace({ pathname: "/home", params: { scrollTo: "garden" } });
+    router.replace({ pathname: "/prayer", params: { scrollTo: "garden" } });
   }, [router]);
 
   /** Returns to the previous protected route. */

@@ -38,7 +38,6 @@ const styleSheet = createThemedStyles((theme) => ({
     ...theme.typography.labelSmall,
     color: theme.colors.text.muted,
     marginLeft: theme.spacing[1],
-    textTransform: "uppercase",
   },
   value: { ...theme.typography.label, color: theme.colors.text.primary, marginLeft: theme.spacing[1] },
 }));

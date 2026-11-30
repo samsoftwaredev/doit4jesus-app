@@ -165,7 +165,7 @@ describe("Daily Liturgy API", () => {
           { citation: "Psalm 1", text: "Psalm", type: "RESPONSORIAL_PSALM" },
           { citation: "Romans 1", text: "Second", type: "SECOND_READING" },
           { citation: "Alleluia", text: "Acclaim", type: "GOSPEL_ACCLAMATION" },
-          { citation: "John 1", text: "Gospel", type: "GOSPEL" },
+          { citation: "John 1", text: "GOSPEL", type: "GOSPEL" },
           { citation: "Invalid", text: "Ignored", type: "UNSUPPORTED" },
           null,
         ],
@@ -251,7 +251,7 @@ describe("Daily Liturgy API", () => {
       expect(
         parseDailyLiturgy({
           ...liturgyPayload,
-          data: { ...liturgyPayload.data, readings: [{ citation: "John 1", text: "Gospel", type: "GOSPEL" }] },
+          data: { ...liturgyPayload.data, readings: [{ citation: "John 1", text: "GOSPEL", type: "GOSPEL" }] },
         }).highlightedVerse,
       ).toBeUndefined();
     } finally {

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card } from "@/components/ui";
+import { Button, Card, CardHeading } from "@/components/ui";
 import { useAppLanguage } from "@/localization";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 import { theme } from "@/theme/tokens";
@@ -64,12 +64,7 @@ export function ScriptureReadingsCard({
     <Card fullWidth padding="md" style={styles.card}>
       <View style={styles.header}>
         <View style={styles.heading} testID="scripture-readings-heading">
-          <MaterialCommunityIcons color={theme.colors.gold.pale} name="book-open-page-variant-outline" size={21} />
-          <View style={styles.headingCopy}>
-            <Text accessibilityRole="header" style={styles.title}>
-              {t("liturgy.readings.title")}
-            </Text>
-          </View>
+          <CardHeading icon="book-open" title={t("liturgy.readings.title")} />
         </View>
         <Text style={styles.description} testID="scripture-readings-description">
           {t("liturgy.readings.description")}

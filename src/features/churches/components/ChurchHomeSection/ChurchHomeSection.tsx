@@ -7,6 +7,7 @@ import { AppState, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { Button, Card, Skeleton } from "@/components/ui";
+import { cardChrome } from "@/components/ui/Card/cardChrome";
 import { useResponsiveLayout } from "@/hooks";
 import { logDevelopmentError } from "@/lib/development-logger";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
@@ -110,7 +111,7 @@ export function ChurchHomeSection({ now }: ChurchHomeSectionProps) {
 
   if (hasError) {
     return (
-      <Card title={t("churches.home.manageTitle")}>
+      <Card icon="calendar" title={t("churches.home.manageTitle")}>
         <View style={styles.stack}>
           <Text accessibilityRole="alert" style={styles.muted}>
             {t("churches.home.error")}
@@ -125,7 +126,7 @@ export function ChurchHomeSection({ now }: ChurchHomeSectionProps) {
 
   if (subscriptions === null) {
     return (
-      <Card title={t("churches.home.upcomingTitle")}>
+      <Card icon="calendar" title={t("churches.home.upcomingTitle")}>
         <View accessibilityLabel={t("churches.search.searching")} accessible style={styles.stack}>
           {[0, 1, 2].map((index) => (
             <View key={index} style={styles.row}>
@@ -217,6 +218,7 @@ export function ChurchHomeSection({ now }: ChurchHomeSectionProps) {
               {t("churches.search.title")}
             </Button>
           }
+          icon="calendar"
           style={styles.upcomingCard}
           title={t("churches.home.upcomingTitle")}
           titleStyle={styles.upcomingTitle}
@@ -267,9 +269,9 @@ const styleSheet = createThemedStyles((theme) => ({
   cards: { gap: theme.spacing[3] },
   footerOutlineText: { color: theme.colors.text.white },
   invitationBackground: { bottom: 0, left: 0, position: "absolute", right: 0, top: 0 },
-  invitationCard: { backgroundColor: "transparent" },
+  invitationCard: { backgroundColor: "transparent", borderWidth: 0 },
   invitationDescription: { ...theme.typography.bodySmall, color: theme.colors.text.white },
-  invitationFrame: { borderRadius: theme.radii.md, overflow: "hidden", position: "relative" },
+  invitationFrame: { ...cardChrome(theme), overflow: "hidden", position: "relative" },
   invitationHeader: {
     borderBottomWidth: 0,
     margin: 0,
@@ -318,8 +320,8 @@ const styleSheet = createThemedStyles((theme) => ({
   rowCopy: { flex: 1, gap: theme.spacing[1], minWidth: 0 },
   stack: { gap: theme.spacing[3] },
   upcomingBackground: { bottom: 0, left: 0, position: "absolute", right: 0, top: 0 },
-  upcomingCard: { backgroundColor: "transparent" },
-  upcomingFrame: { borderRadius: theme.radii.md, overflow: "hidden", position: "relative" },
+  upcomingCard: { backgroundColor: "transparent", borderWidth: 0 },
+  upcomingFrame: { ...cardChrome(theme), overflow: "hidden", position: "relative" },
   upcomingMuted: { ...theme.typography.bodySmall, color: theme.colors.text.white },
   upcomingOccurrence: { ...theme.typography.body, color: theme.colors.text.white, fontWeight: "700" },
   upcomingOverlay: {

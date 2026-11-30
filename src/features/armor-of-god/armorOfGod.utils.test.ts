@@ -2,10 +2,10 @@ import { getArmorActionLabel, getArmorStatusLabel, isArmorEquipped } from "./arm
 
 describe("Armor of God status utilities", () => {
   it.each([
-    ["available", "Helmet", "EQUIP HELMET", "Available", false],
-    ["completed", "Sword", "VIEW CHALLENGE", "Completed", true],
-    ["equipped", "Shield", "EQUIPPED", "Equipped", true],
-    ["locked", "Boots", "LOCKED", "Locked", false],
+    ["available", "HELMET", "EQUIP HELMET", "Available", false],
+    ["completed", "SWORD", "VIEW CHALLENGE", "Completed", true],
+    ["equipped", "SHIELD", "EQUIPPED", "Equipped", true],
+    ["locked", "BOOTS", "LOCKED", "Locked", false],
   ] as const)("maps %s armor status", (status, shortName, actionLabel, statusLabel, equipped) => {
     expect(getArmorActionLabel(status, shortName)).toBe(actionLabel);
     expect(getArmorStatusLabel(status)).toBe(statusLabel);

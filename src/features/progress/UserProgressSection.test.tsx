@@ -42,8 +42,8 @@ describe("UserProgressSection", () => {
   it("renders only the Rosary streak statistics without duplicated inspiration content", async () => {
     await render(<UserProgressSection />);
 
-    expect(await screen.findByLabelText("STREAK, 14 days")).toBeTruthy();
-    expect(screen.getByLabelText("LONGEST STREAK, 27 days")).toBeTruthy();
+    expect(await screen.findByLabelText("Streak, 14 days")).toBeTruthy();
+    expect(screen.getByLabelText("Longest Streak, 27 days")).toBeTruthy();
     expect(screen.queryByText("Plant Today’s Flower")).toBeNull();
     expect(screen.queryByLabelText("Devotional quote from Our Lady of Fatima")).toBeNull();
   });
@@ -60,7 +60,7 @@ describe("UserProgressSection", () => {
 
     await render(<UserProgressSection />);
     await fireEvent.press(await screen.findByRole("button", { name: "Try again" }));
-    expect(await screen.findByLabelText("STREAK, 14 days")).toBeTruthy();
+    expect(await screen.findByLabelText("Streak, 14 days")).toBeTruthy();
     expect(mockFetchRosaryStreak).toHaveBeenCalledTimes(2);
   });
 
@@ -79,7 +79,7 @@ describe("UserProgressSection", () => {
     await render(<UserProgressSection />);
 
     expect(await screen.findByText("Solo un Rosario por día cuenta para tu racha diaria.")).toBeTruthy();
-    expect(await screen.findByLabelText("RACHA, 14 días")).toBeTruthy();
-    expect(screen.getByLabelText("RACHA MÁS LARGA, 27 días")).toBeTruthy();
+    expect(await screen.findByLabelText("Racha, 14 días")).toBeTruthy();
+    expect(screen.getByLabelText("Racha más larga, 27 días")).toBeTruthy();
   });
 });

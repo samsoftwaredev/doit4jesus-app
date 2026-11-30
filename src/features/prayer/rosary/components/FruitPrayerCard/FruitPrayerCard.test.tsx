@@ -24,7 +24,7 @@ describe("FruitPrayerCard", () => {
 
     const scripture = screen.getByTestId("rosary-scripture-inline");
     expect(scripture).toHaveTextContent("Luke 1:28 Hail, favored one!");
-    expect(screen.queryByText("SCRIPTURE")).toBeNull();
+    expect(screen.queryByText("Scripture")).toBeNull();
     expect(screen.getByText("Hail Mary, full of grace.")).toBeTruthy();
   });
 
@@ -39,7 +39,7 @@ describe("FruitPrayerCard", () => {
     );
 
     expect(screen.getByTestId("fruit-prayer-card")).toBeTruthy();
-    expect(screen.queryByText("FRUIT OF THE MYSTERY")).toBeNull();
+    expect(screen.queryByText("Fruit of the Mystery")).toBeNull();
     expect(screen.getByText("HAIL MARY")).toBeTruthy();
     expect(screen.getByText("Hail Mary, full of grace.")).toBeTruthy();
   });
@@ -55,10 +55,10 @@ describe("FruitPrayerCard", () => {
       />,
     );
 
-    expect(screen.getByText("FRUIT OF THE MYSTERY")).toBeTruthy();
+    expect(screen.getByText("Fruit of the Mystery")).toBeTruthy();
     expect(screen.getByRole("header", { name: "Humility" })).toBeTruthy();
     expect(screen.getByText("Ask for the grace of humility.")).toBeTruthy();
-    expect(screen.queryByText("MYSTERY REFLECTION")).toBeNull();
+    expect(screen.queryByText("Mystery Reflection")).toBeNull();
     expect(screen.queryByLabelText("Prayer text unavailable")).toBeNull();
   });
 
@@ -68,7 +68,7 @@ describe("FruitPrayerCard", () => {
     );
 
     expect(screen.getAllByTestId("fruit-prayer-card")).toHaveLength(1);
-    expect(screen.getByText("FRUIT OF THE MYSTERY")).toBeTruthy();
+    expect(screen.getByText("Fruit of the Mystery")).toBeTruthy();
     expect(screen.getByText("HAIL MARY")).toBeTruthy();
   });
 

@@ -45,9 +45,9 @@ describe("RosaryDetails", () => {
   it("shows the mystery, artwork, fruit, scripture and prayer together in one view", async () => {
     await render(<RosaryDetails {...defaultProps} />);
 
-    expect(screen.getByText("CURRENT MYSTERY")).toBeTruthy();
+    expect(screen.getByText("Current Mystery")).toBeTruthy();
     expect(screen.getByTestId("rosary-artwork-image").props.source).toEqual([mystery.imageSource]);
-    expect(screen.getByText("FRUIT OF THE MYSTERY")).toBeTruthy();
+    expect(screen.getByText("Fruit of the Mystery")).toBeTruthy();
     expect(screen.getByText("Humility")).toBeTruthy();
     expect(screen.getByText("HAIL MARY")).toBeTruthy();
     expect(screen.getByTestId("rosary-scripture-inline")).toHaveTextContent(/^Luke 1:26-38 The angel Gabriel/);
@@ -72,7 +72,7 @@ describe("RosaryDetails", () => {
     const narration = { ...prayer, beadType: "narration" as const, name: "Mystery Reflection", text: "" };
     await render(<RosaryDetails {...defaultProps} isNarrationOnly prayer={narration} />);
 
-    expect(screen.getAllByText("FRUIT OF THE MYSTERY")).toHaveLength(1);
-    expect(screen.queryByText("MYSTERY REFLECTION")).toBeNull();
+    expect(screen.getAllByText("Fruit of the Mystery")).toHaveLength(1);
+    expect(screen.queryByText("Mystery Reflection")).toBeNull();
   });
 });

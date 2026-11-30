@@ -20,7 +20,7 @@ describe("ScriptureReadingRow", () => {
         reading={baseReading}
       />,
     );
-    expect(screen.getByText("FIRST READING")).toBeTruthy();
+    expect(screen.getByText("First Reading")).toBeTruthy();
     expect(screen.getByText("Ez 37:1-14")).toBeTruthy();
   });
 
@@ -35,7 +35,7 @@ describe("ScriptureReadingRow", () => {
         reading={baseReading}
       />,
     );
-    await fireEvent.press(screen.getByLabelText("Expand FIRST READING, Ez 37:1-14"));
+    await fireEvent.press(screen.getByLabelText("Expand First Reading, Ez 37:1-14"));
     expect(onToggle).toHaveBeenCalledTimes(1);
   });
 
@@ -75,7 +75,7 @@ describe("ScriptureReadingRow", () => {
         reading={baseReading}
       />,
     );
-    expect(screen.getByLabelText("Collapse FIRST READING, Ez 37:1-14")).toBeTruthy();
+    expect(screen.getByLabelText("Collapse First Reading, Ez 37:1-14")).toBeTruthy();
   });
 
   it("shows 'Read to the End' button and disables it before scrolling to end", async () => {
@@ -110,7 +110,7 @@ describe("ScriptureReadingRow", () => {
       />,
     );
 
-    const scrollView = screen.getByLabelText("FIRST READING, Ez 37:1-14, Scripture text");
+    const scrollView = screen.getByLabelText("First Reading, Ez 37:1-14, Scripture text");
 
     // Simulate the ScrollView layout so viewportHeight > 0
     await fireEvent(scrollView, "layout", { nativeEvent: { layout: { height: 300 } } });
@@ -135,7 +135,7 @@ describe("ScriptureReadingRow", () => {
       />,
     );
 
-    const scrollView = screen.getByLabelText("FIRST READING, Ez 37:1-14, Scripture text");
+    const scrollView = screen.getByLabelText("First Reading, Ez 37:1-14, Scripture text");
     await fireEvent(scrollView, "layout", { nativeEvent: { layout: { height: 300 } } });
     await fireEvent(scrollView, "contentSizeChange", 0, 300);
 
@@ -153,6 +153,6 @@ describe("ScriptureReadingRow", () => {
         reading={{ ...baseReading, type: "RESPONSORIAL_PSALM" }}
       />,
     );
-    expect(screen.getByText("RESPONSORIAL PSALM")).toBeTruthy();
+    expect(screen.getByText("Responsorial Psalm")).toBeTruthy();
   });
 });

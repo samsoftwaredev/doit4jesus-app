@@ -6,7 +6,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
-import { Skeleton } from "@/components/ui";
+import { CardHeading, Skeleton } from "@/components/ui";
+import { cardChrome } from "@/components/ui/Card/cardChrome";
 import { theme } from "@/theme/tokens";
 
 import type {
@@ -81,9 +82,7 @@ export function ConscienceQuestionCard({
       >
         <View pointerEvents="none" style={styles.illumination} />
         <View style={styles.header} testID="conscience-card-header">
-          <Text accessibilityRole="header" style={styles.heading}>
-            {t("dashboard.conscience.heading")}
-          </Text>
+          <CardHeading icon="book-open" title={t("dashboard.conscience.heading")} />
           <Text style={styles.description}>{t("dashboard.conscience.description")}</Text>
         </View>
         {isLoading ? <QuestionSkeleton /> : null}
@@ -230,9 +229,7 @@ const styleSheet = createThemedStyles((theme) => ({
   },
   bible: { height: 70, width: 70 },
   card: {
-    borderColor: "#5D5989",
-    borderRadius: theme.radii.xl,
-    borderWidth: theme.borderWidths.thin,
+    ...cardChrome(theme),
     minHeight: 184,
     overflow: "hidden",
     padding: theme.spacing[4],

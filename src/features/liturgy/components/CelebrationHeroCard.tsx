@@ -102,7 +102,7 @@ const styleSheet = createThemedStyles((theme) => ({
   gradeRow: { alignItems: "center", flexDirection: "row", marginTop: theme.spacing[3] },
   mary: { bottom: -12, height: 190, opacity: 0.82, position: "absolute", right: -18, width: 146 },
   maryReduced: { opacity: 0.14 },
-  season: { ...theme.typography.label, letterSpacing: theme.letterSpacing.widest, textTransform: "uppercase" },
+  season: { ...theme.typography.label, letterSpacing: theme.letterSpacing.widest },
   seasonRow: { alignItems: "center", flexDirection: "row", gap: theme.spacing[2], marginBottom: theme.spacing[3] },
   title: {
     ...theme.typography.heading2,

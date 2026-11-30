@@ -15,15 +15,16 @@ export function ConfessionCard({ onPress, style, testID }: DailyPracticeCardProp
   return (
     <Card
       footer={
-        <Button fullWidth onPress={onPress} variant="outline">
+        <Button fullWidth onPress={onPress} variant="primary">
           {t("formation.dailyPractice.confession.action")}
         </Button>
       }
       style={style}
       subtitle={t("formation.dailyPractice.confession.subtitle")}
       testID={testID}
+      icon="heart"
       title={t("formation.dailyPractice.confession.title")}
-      variant="warning"
+      variant="default"
     >
       <Image
         accessible={false}

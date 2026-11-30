@@ -72,7 +72,7 @@ describe("appearance settings", () => {
     expect(light.props.accessibilityState).toMatchObject({ checked: false });
     expect(dark.props.accessibilityState).toMatchObject({ checked: false });
     expect(StyleSheet.flatten(screen.getByText("Appearance").props.style)).toMatchObject({
-      color: "#F4F7F8",
+      color: "#F1C46A",
     });
 
     fireEvent.press(light);
@@ -82,7 +82,7 @@ describe("appearance settings", () => {
       backgroundColor: "#F7F1E6",
     });
     expect(StyleSheet.flatten(screen.getByText("Appearance").props.style)).toMatchObject({
-      color: "#132536",
+      color: "#76531F",
     });
     expect(mockSetItem).toHaveBeenCalledWith(expect.stringContaining("theme-preference"), "light");
   });

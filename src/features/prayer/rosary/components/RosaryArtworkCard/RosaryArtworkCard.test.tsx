@@ -63,7 +63,7 @@ describe("RosaryArtworkCard", () => {
     expect(artwork.props.accessibilityLabel).toBe("Current Rosary background artwork");
     expect(artwork.props.transition).toEqual({ duration: 0 });
     expect(frameStyle).toMatchObject({ backgroundColor: "transparent", borderWidth: 0 });
-    expect(screen.queryByText("ARTWORK")).toBeNull();
+    expect(screen.queryByText("Artwork")).toBeNull();
     expect(screen.queryByTestId("rosary-artwork-overlay")).toBeNull();
   });
 

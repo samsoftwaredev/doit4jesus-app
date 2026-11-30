@@ -14,6 +14,10 @@ let mockTextScale = 1;
 const expectedTabIcons = [
   { color: theme.colors.icon.active, name: "home-variant-outline" },
   { color: theme.colors.icon.muted, name: "home-variant-outline" },
+  { color: theme.colors.icon.active, name: "hands-pray" },
+  { color: theme.colors.icon.muted, name: "hands-pray" },
+  { color: theme.colors.icon.active, name: "church-outline" },
+  { color: theme.colors.icon.muted, name: "church-outline" },
   { color: theme.colors.icon.active, name: "account-group-outline" },
   { color: theme.colors.icon.muted, name: "account-group-outline" },
   { color: theme.colors.icon.active, name: "account-circle-outline" },
@@ -135,11 +139,13 @@ describe("ResponsiveTabs", () => {
     expect(options.tabBarLabelPosition).toBe("beside-icon");
     expect(options.tabBarStyle).toEqual(expect.objectContaining({ width: 240 }));
     expect(screen.getByText("home:Home")).toBeTruthy();
-    expect(screen.queryByText("prayer:Prayer")).toBeNull();
+    expect(screen.getByText("prayer:Rosary")).toBeTruthy();
+    expect(screen.getByText("mass:Mass")).toBeTruthy();
     expect(screen.getByText("community:Community")).toBeTruthy();
     expect(screen.getByText("profile:Profile")).toBeTruthy();
     expect(screen.getByLabelText("Home tab")).toBeTruthy();
-    expect(screen.queryByLabelText("Prayer tab")).toBeNull();
+    expect(screen.getByLabelText("Rosary tab")).toBeTruthy();
+    expect(screen.getByLabelText("Mass tab")).toBeTruthy();
     expect(screen.getByLabelText("Community tab")).toBeTruthy();
     expect(screen.getByLabelText("Profile tab")).toBeTruthy();
     expect(options.tabBarActiveTintColor).not.toBe(options.tabBarInactiveTintColor);
@@ -181,11 +187,12 @@ describe("ResponsiveTabs", () => {
     );
 
     expect(screen.getByText("home:Inicio")).toBeTruthy();
-    expect(screen.queryByText("prayer:Oración")).toBeNull();
+    expect(screen.getByText("prayer:Rosario")).toBeTruthy();
+    expect(screen.getByText("mass:Misa")).toBeTruthy();
     expect(screen.getByText("community:Comunidad")).toBeTruthy();
     expect(screen.getByText("profile:Perfil")).toBeTruthy();
     expect(screen.getByLabelText("Pestaña de inicio")).toBeTruthy();
-    expect(screen.queryByLabelText("Pestaña de oración")).toBeNull();
-    expect(mockTabScreens).toHaveBeenCalledWith("prayer", { href: null });
+    expect(screen.getByLabelText("Pestaña del rosario")).toBeTruthy();
+    expect(screen.getByLabelText("Pestaña de misa")).toBeTruthy();
   });
 });

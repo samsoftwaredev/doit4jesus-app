@@ -31,10 +31,10 @@ describe("ScriptureReadingsCard", () => {
 
     expect(screen.queryByText("Dry bones, hear the word of the LORD.")).toBeNull();
 
-    await fireEvent.press(screen.getByLabelText("Expand FIRST READING, Ez 37:1-14"));
+    await fireEvent.press(screen.getByLabelText("Expand First Reading, Ez 37:1-14"));
 
     expect(screen.getByText("Dry bones, hear the word of the LORD.")).toBeTruthy();
-    expect(screen.getByLabelText("Collapse FIRST READING, Ez 37:1-14")).toBeTruthy();
+    expect(screen.getByLabelText("Collapse First Reading, Ez 37:1-14")).toBeTruthy();
   });
 
   it("explains the daily Scripture completion flow in both supported languages", async () => {

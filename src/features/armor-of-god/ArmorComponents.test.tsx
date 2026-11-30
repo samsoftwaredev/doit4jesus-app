@@ -15,7 +15,7 @@ describe("Armor of God components", () => {
 
     expect(spanishItems.map((item) => item.id)).toEqual(armorItems.map((item) => item.id));
     expect(spanishItems[0]).toMatchObject({
-      name: "YELMO DE LA SALVACIÓN",
+      name: "Yelmo de la salvación",
       scriptureReference: "Efesios 6:17",
       shortName: "Yelmo",
     });
@@ -59,11 +59,11 @@ describe("Armor of God components", () => {
       </>,
     );
 
-    expect(screen.getByText("ARMOR OF GOD")).toBeTruthy();
+    expect(screen.getByText("Armor of God")).toBeTruthy();
     expect(screen.getByLabelText(/Guardian knight/)).toBeTruthy();
     expect(screen.getAllByLabelText("Scripture reference: Ephesians 6:14")).toHaveLength(2);
     await fireEvent.press(screen.getAllByText("EQUIP BELT")[0]);
-    await fireEvent.press(screen.getByText("READ EPHESIANS 6"));
+    await fireEvent.press(screen.getByText("Read Ephesians 6"));
     expect(onAction).toHaveBeenCalledTimes(1);
     expect(onReadScripture).toHaveBeenCalledTimes(1);
   });

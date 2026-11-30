@@ -12,7 +12,9 @@ import { theme } from "@/theme/tokens";
 const tabIconNames = {
   community: "account-group-outline",
   home: "home-variant-outline",
+  mass: "church-outline",
   profile: "account-circle-outline",
+  rosary: "hands-pray",
 } as const;
 
 type TabIconProps = {
@@ -99,7 +101,7 @@ export function ResponsiveTabs() {
                 width: theme.sizes.sidebarWidth,
               }
             : {
-                // A floating pill holding Home, Community, and Profile as connected segments.
+                // A floating pill holding Home, Rosary, Mass, Community, and Profile as connected segments.
                 // Absolute so the area around the pill is transparent and screen content shows through.
                 backgroundColor: appTheme.colors.surface.navigation,
                 borderColor: appTheme.colors.border.default,
@@ -126,7 +128,22 @@ export function ResponsiveTabs() {
             title: t("navigation.home"),
           }}
         />
-        <Tabs.Screen name="prayer" options={{ href: null }} />
+        <Tabs.Screen
+          name="prayer"
+          options={{
+            tabBarAccessibilityLabel: t("navigation.rosaryTab"),
+            tabBarIcon: ({ color, size }) => <TabIcon color={color} name={tabIconNames.rosary} size={size} />,
+            title: t("navigation.rosary"),
+          }}
+        />
+        <Tabs.Screen
+          name="mass"
+          options={{
+            tabBarAccessibilityLabel: t("navigation.massTab"),
+            tabBarIcon: ({ color, size }) => <TabIcon color={color} name={tabIconNames.mass} size={size} />,
+            title: t("navigation.mass"),
+          }}
+        />
         <Tabs.Screen
           name="community"
           options={{

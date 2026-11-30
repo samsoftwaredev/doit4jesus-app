@@ -62,7 +62,7 @@ describe("FriendProfileScreen", () => {
   it("renders profile, comparison, and removal in order without obsolete actions", async () => {
     await render(<FriendProfileScreen friendId="friend-maria" />);
 
-    expect(screen.getByText("TOTAL ROSARIES")).toBeTruthy();
+    expect(screen.getAllByText("Total Rosaries")[0]).toBeTruthy();
     expect(screen.getByRole("header", { name: "Compare Stats" })).toBeTruthy();
     expect(screen.queryByLabelText("Friend options")).toBeNull();
     expect(screen.queryByText("View Profile")).toBeNull();

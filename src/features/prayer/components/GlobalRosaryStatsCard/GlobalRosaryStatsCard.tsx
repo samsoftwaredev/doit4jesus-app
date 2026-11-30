@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import type { GlobalRosaryStats } from "@/features/prayer/data/globalRosaryStats.api";
-import { Skeleton } from "@/components/ui";
+import { CardHeading, Skeleton } from "@/components/ui";
 import { useAppLanguage } from "@/localization";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 import { theme } from "@/theme/tokens";
@@ -33,12 +33,7 @@ export function GlobalRosaryStatsCard({ error, isLoading, onRetry, stats }: Glob
 
   return (
     <OrnateCard style={styles.card}>
-      <View style={styles.titleRow}>
-        <Feather accessible={false} color={theme.rosary.colors.goldBright} name="globe" size={theme.sizes.iconMedium} />
-        <Text accessibilityRole="header" style={styles.title}>
-          {t("prayerHome.globalStats.title")}
-        </Text>
-      </View>
+      <CardHeading icon="globe" title={t("prayerHome.globalStats.title")} />
 
       {isLoading ? (
         <View accessibilityLabel={t("prayerHome.globalStats.loadingLabel")} style={styles.loadingState}>

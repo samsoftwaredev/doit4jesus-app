@@ -23,10 +23,10 @@ describe("MysteryScriptureCard", () => {
     await render(<MysteryScriptureCard mystery={mystery} />);
 
     expect(screen.getByTestId("mystery-scripture-card")).toBeTruthy();
-    expect(screen.getByText("CURRENT MYSTERY")).toBeTruthy();
+    expect(screen.getByText("Current Mystery")).toBeTruthy();
     expect(screen.getByRole("header", { name: "The Annunciation" })).toBeTruthy();
     expect(screen.getByText("Joyful Mysteries")).toBeTruthy();
-    expect(screen.queryByText("SCRIPTURE")).toBeNull();
+    expect(screen.queryByText("Scripture")).toBeNull();
   });
 
   it("keeps a useful empty state when mystery data is unavailable", async () => {

@@ -22,8 +22,9 @@ export function TodaysScriptureCard({ onPress, style, testID }: DailyPracticeCar
       style={style}
       subtitle={t("formation.dailyPractice.scripture.subtitle")}
       testID={testID}
+      icon="book-open"
       title={t("formation.dailyPractice.scripture.title")}
-      variant="info"
+      variant="default"
     >
       <Image
         accessible={false}

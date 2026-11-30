@@ -40,8 +40,8 @@ describe("StreakCards", () => {
     await render(<StreakCards currentStreak={14} longestStreak={27} />);
 
     expect(screen.getByText("Only one Rosary per day counts toward your daily streak.")).toBeTruthy();
-    expect(screen.getByLabelText("STREAK, 14 days")).toBeTruthy();
-    expect(screen.getByLabelText("LONGEST STREAK, 27 days")).toBeTruthy();
+    expect(screen.getByLabelText("Streak, 14 days")).toBeTruthy();
+    expect(screen.getByLabelText("Longest Streak, 27 days")).toBeTruthy();
   });
 
   it("renders exactly two responsive placeholders while streaks load", async () => {

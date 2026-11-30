@@ -116,11 +116,11 @@ describe("RosaryPrayerScreen", () => {
   it("should render the current mystery content by default", async () => {
     await render(<RosaryPrayerScreen />);
 
-    expect(screen.getByText("CURRENT MYSTERY")).toBeTruthy();
+    expect(screen.getByText("Current Mystery")).toBeTruthy();
     expect(screen.getAllByText("The Annunciation").length).toBeGreaterThan(0);
-    expect(screen.getByText("FRUIT OF THE MYSTERY")).toBeTruthy();
-    expect(screen.getByText("HAIL MARY")).toBeTruthy();
-    expect(screen.queryByText("SCRIPTURE")).toBeNull();
+    expect(screen.getByText("Fruit of the Mystery")).toBeTruthy();
+    expect(screen.getByText("Hail Mary")).toBeTruthy();
+    expect(screen.queryByText("Scripture")).toBeNull();
   });
 
   it("uses the active mystery artwork as a decorative full-page background", async () => {
@@ -216,7 +216,7 @@ describe("RosaryPrayerScreen", () => {
     });
     const rendered = await render(<RosaryPrayerScreen isDecade={false} />);
 
-    expect(screen.getByText("SIGN OF THE CROSS")).toBeTruthy();
+    expect(screen.getByText("Sign of the Cross")).toBeTruthy();
     expect(screen.getAllByText("0 of 59").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "current crucifix, Apostles' Creed" })).toBeTruthy();
 
@@ -228,7 +228,7 @@ describe("RosaryPrayerScreen", () => {
     });
     await rendered.rerender(<RosaryPrayerScreen isDecade={false} />);
 
-    expect(screen.getByText("SIGN OF THE CROSS")).toBeTruthy();
+    expect(screen.getByText("Sign of the Cross")).toBeTruthy();
     expect(screen.getAllByText("59 of 59").length).toBeGreaterThan(0);
     expect(screen.getByLabelText(/current bead 59, Hail Mary/i)).toBeTruthy();
   });
@@ -243,7 +243,7 @@ describe("RosaryPrayerScreen", () => {
 
     await render(<RosaryPrayerScreen isDecade={false} />);
 
-    expect(screen.getByText("FATIMA PRAYER")).toBeTruthy();
+    expect(screen.getByText("Fatima Prayer")).toBeTruthy();
     expect(screen.getAllByText("15 of 59").length).toBeGreaterThan(0);
     expect(screen.getByLabelText(/current bead 15, Hail Mary/i)).toBeTruthy();
     expect(screen.queryByTestId(`rosary-arc-physical-${fullRosarySequence[fatimaPrayerIndex].id}`)).toBeNull();
@@ -294,7 +294,7 @@ describe("RosaryPrayerScreen", () => {
     const rendered = await render(<RosaryPrayerScreen isDecade={false} />);
 
     expect(mockUseRosaryAudioPlayback.mock.results.at(-1)?.value.isPlaying).toBe(false);
-    expect(screen.getByText("FRUIT OF THE MYSTERY")).toBeTruthy();
+    expect(screen.getByText("Fruit of the Mystery")).toBeTruthy();
     expect(screen.queryByText("MYSTERY REFLECTION")).toBeNull();
 
     const titleNarration = {
@@ -307,7 +307,7 @@ describe("RosaryPrayerScreen", () => {
     mockSession({ currentBead: titleNarration, currentPrayer: titleNarration.prayer });
     await rendered.rerender(<RosaryPrayerScreen isDecade={false} />);
 
-    expect(screen.getAllByText("FRUIT OF THE MYSTERY")).toHaveLength(1);
+    expect(screen.getAllByText("Fruit of the Mystery")).toHaveLength(1);
     expect(screen.queryByTestId("fruit-prayer-card")).toBeNull();
   });
 
@@ -501,10 +501,10 @@ describe("RosaryPrayerScreen", () => {
     expect(screen.queryByTestId("rosary-navigator-column")).toBeNull();
     const prayerDetails = screen.getByLabelText("Rosary prayer details");
     expect(prayerDetails.props.contentContainerStyle).toBeUndefined();
-    expect(within(prayerDetails).getByText("CURRENT MYSTERY")).toBeTruthy();
+    expect(within(prayerDetails).getByText("Current Mystery")).toBeTruthy();
     expect(within(prayerDetails).getByTestId("rosary-artwork-image")).toBeTruthy();
-    expect(within(prayerDetails).getByText("FRUIT OF THE MYSTERY")).toBeTruthy();
-    expect(within(prayerDetails).queryByText("SCRIPTURE")).toBeNull();
+    expect(within(prayerDetails).getByText("Fruit of the Mystery")).toBeTruthy();
+    expect(within(prayerDetails).queryByText("Scripture")).toBeNull();
     expect(within(scrollingContent).queryByTestId("rosary-progress-button")).toBeNull();
     expect(screen.getByTestId("rosary-progress-button")).toBeTruthy();
 
@@ -539,20 +539,20 @@ describe("RosaryPrayerScreen", () => {
     mockSession({ isRosaryCompleted: true, lastPrayedOn: "2026-08-06T10:00:00.000Z" });
     await render(<RosaryPrayerScreen />);
 
-    expect(screen.getAllByText("ROSARY COMPLETED").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Rosary Completed").length).toBeGreaterThan(0);
     expect(screen.queryByTestId("rosary-completion-confetti")).toBeNull();
     await fireEvent.press(screen.getByLabelText("Pray this mystery again"));
 
     expect(restartMystery).toHaveBeenCalledTimes(1);
   });
 
-  it("exits the completion modal and opens the Home Rosary Garden", async () => {
+  it("exits the completion modal and opens the Rosary Garden", async () => {
     mockSession({ isRosaryCompleted: true, lastPrayedOn: "2026-08-06T10:00:00.000Z" });
     await render(<RosaryPrayerScreen />);
 
     await fireEvent.press(screen.getByRole("button", { name: "Continue to your Rosary Garden" }));
 
-    expect(mockReplace).toHaveBeenCalledWith({ pathname: "/home", params: { scrollTo: "garden" } });
+    expect(mockReplace).toHaveBeenCalledWith({ pathname: "/prayer", params: { scrollTo: "garden" } });
   });
 
   it("localizes the completion Garden action in Spanish", async () => {

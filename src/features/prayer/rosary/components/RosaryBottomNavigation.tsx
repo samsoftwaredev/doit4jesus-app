@@ -583,7 +583,6 @@ const styleSheet = createThemedStyles((theme) => ({
     ...theme.typography.labelSmall,
     color: theme.rosary.colors.gold,
     letterSpacing: theme.letterSpacing.widest,
-    textTransform: "uppercase",
   },
   sectionCopy: {
     ...theme.typography.bodySmall,

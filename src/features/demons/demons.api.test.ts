@@ -68,7 +68,7 @@ describe("demons API", () => {
               challenge: "Pray a decade.",
               code: "PRAY",
               demon_damage: 10,
-              name: "Prayer",
+              name: "PRAYER",
               reward_virtue_code: "DILIGENCE",
               virtue_increase: 1,
             },

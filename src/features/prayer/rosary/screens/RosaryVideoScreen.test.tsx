@@ -189,7 +189,7 @@ describe("RosaryVideoScreen", () => {
     expect(mockPause).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByTestId("mock-celebration"));
-    expect(mockReplace).toHaveBeenCalledWith({ params: { scrollTo: "garden" }, pathname: "/home" });
+    expect(mockReplace).toHaveBeenCalledWith({ params: { scrollTo: "garden" }, pathname: "/prayer" });
   });
 
   it("does not show the celebration when saving fails", async () => {

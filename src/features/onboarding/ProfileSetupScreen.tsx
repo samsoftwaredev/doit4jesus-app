@@ -803,7 +803,7 @@ const styleSheet = createThemedStyles((theme) => ({
   selectedRadio: { borderColor: theme.rosary.colors.goldBright },
   successText: { color: theme.colors.text.success },
   suggestions: { gap: theme.spacing[2] },
-  suggestionsTitle: { ...theme.typography.labelSmall, color: theme.colors.text.muted, textTransform: "uppercase" },
+  suggestionsTitle: { ...theme.typography.labelSmall, color: theme.colors.text.muted },
   textInput: {
     ...theme.typography.body,
     backgroundColor: theme.colors.surface.navyDeep,

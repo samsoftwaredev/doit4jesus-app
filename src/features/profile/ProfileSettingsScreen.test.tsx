@@ -32,6 +32,11 @@ jest.mock("@/features/profile", () => ({
   revokeAppleCredential: jest.fn(),
 }));
 
+jest.mock("./components/ProfileProgressSection", () => {
+  const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
+  return { ProfileProgressSection: () => <Text>Badges and Progress</Text> };
+});
+
 jest.mock("@/lib/supabase", () => ({
   supabase: {
     auth: {
@@ -102,21 +107,33 @@ describe("Profile settings", () => {
     expect(screen.getByText("App Version")).toBeTruthy();
     expect(screen.getByText("Sign Out")).toBeTruthy();
     expect(screen.getByText("Delete Account")).toBeTruthy();
-    expect(screen.getByText("APPEARANCE")).toBeTruthy();
+    expect(screen.getAllByText("Appearance")[0]).toBeTruthy();
     expect(screen.getByLabelText("Appearance, System (Dark)")).toBeTruthy();
+  });
+
+  it("places badges and progress cards between the hero and the Profile section", async () => {
+    await renderProfile();
+
+    const tree = JSON.stringify(screen.toJSON());
+    const hero = tree.indexOf("Test User");
+    const progress = tree.indexOf("Badges and Progress");
+    const profileSection = tree.indexOf('"Profile"');
+    expect(hero).toBeGreaterThan(-1);
+    expect(progress).toBeGreaterThan(hero);
+    expect(profileSection).toBeGreaterThan(progress);
   });
 
   it("places the destructive account action in the final danger zone", async () => {
     await renderProfile();
 
-    const accountHeading = screen.getByText("ACCOUNT");
-    const dangerZoneHeading = screen.getByText("DANGER ZONE");
+    const accountHeading = screen.getByText("Account");
+    const dangerZoneHeading = screen.getByText("Danger Zone");
     const signOut = screen.getByLabelText("Sign Out");
     const deleteAccount = screen.getByLabelText("Delete Account");
     const buttons = screen.getAllByRole("button");
 
-    expect(accountHeading.props.children).toBe("ACCOUNT");
-    expect(dangerZoneHeading.props.children).toBe("DANGER ZONE");
+    expect(accountHeading.props.children).toBe("Account");
+    expect(dangerZoneHeading.props.children).toBe("Danger Zone");
     expect(signOut).toBeTruthy();
     expect(deleteAccount).toBeTruthy();
     expect(buttons.at(-1)).toBe(deleteAccount);

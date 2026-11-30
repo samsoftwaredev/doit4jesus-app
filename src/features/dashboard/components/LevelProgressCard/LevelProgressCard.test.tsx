@@ -68,7 +68,7 @@ describe("LevelProgressCard", () => {
     expect(screen.getByTestId("avatar-journey-character").props.source).toEqual([
       require("../../../../../assets/images/avatar/princessProgress/level-03-hopeful-servant.png"),
     ]);
-    expect(screen.getByRole("header", { name: "LEVEL PROGRESS" })).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Level Progress" })).toBeTruthy();
     expect(screen.getByText("The more you pray and read Scripture, the more you advance in levels.")).toBeTruthy();
     expect(screen.getByRole("image", { name: "Disciple level artwork" })).toBeTruthy();
     expect(screen.getByRole("image", { name: "Witness level artwork" })).toBeTruthy();
@@ -173,7 +173,7 @@ describe("LevelProgressCard", () => {
     expect(screen.getByTestId("level-pair").props.style).toEqual(
       expect.arrayContaining([expect.objectContaining({ flexDirection: "column" })]),
     );
-    expect(screen.getByRole("header", { name: "PROGRESO DE NIVEL" })).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Progreso de nivel" })).toBeTruthy();
     expect(
       screen.getByText("Mientras más ores y leas la Sagrada Escritura, más avanzarás en los niveles."),
     ).toBeTruthy();

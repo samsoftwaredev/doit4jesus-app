@@ -39,6 +39,7 @@ import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles"
 import { theme } from "@/theme/tokens";
 
 import { ProfileHeroCard } from "./components/ProfileHeroCard";
+import { ProfileProgressSection } from "./components/ProfileProgressSection";
 import { ProfileToast } from "./components/ProfileToast";
 import { SaintAvatarSelector } from "./components/SaintAvatarSelector";
 import { SettingsRow } from "./components/SettingsRow";
@@ -250,6 +251,8 @@ export function ProfileSettingsScreen() {
               onAvatarPress={() => setSaintSelectorVisible(true)}
               profile={profile}
             />
+
+            <ProfileProgressSection gender={profile.gender ?? null} />
 
             <SettingsSection title={t("profile.profile")}>
               <SettingsRow

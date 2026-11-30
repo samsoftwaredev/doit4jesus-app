@@ -399,7 +399,7 @@ export function RosaryPrayerScreen({
   /** Closes the completion modal and returns to Home positioned at the Rosary Garden. */
   const exitToGarden = useCallback(() => {
     setCompletionVisible(false);
-    router.replace({ pathname: "/home", params: { scrollTo: "garden" } });
+    router.replace({ pathname: "/prayer", params: { scrollTo: "garden" } });
   }, [router]);
 
   /** Returns from the standalone Rosary route to Home without retaining the Rosary in history. */

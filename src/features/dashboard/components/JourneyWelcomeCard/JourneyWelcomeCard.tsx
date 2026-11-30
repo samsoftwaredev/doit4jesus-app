@@ -14,7 +14,8 @@ const princessArtwork = require("../../../../../assets/images/avatar/princess.pn
 
 const journeyRows = [
   { icon: "home-variant-outline", labelKey: "dashboard.journey.home", rowLabelKey: "dashboard.journey.homeLabel" },
-  { icon: "hands-pray", labelKey: "dashboard.journey.prayer", rowLabelKey: "dashboard.journey.prayerLabel" },
+  { icon: "hands-pray", labelKey: "dashboard.journey.rosary", rowLabelKey: "dashboard.journey.rosaryLabel" },
+  { icon: "church-outline", labelKey: "dashboard.journey.mass", rowLabelKey: "dashboard.journey.massLabel" },
   {
     icon: "account-group-outline",
     labelKey: "dashboard.journey.community",

@@ -6,6 +6,9 @@ import { johnRequest, leaderboard, maria, mockFriendsDashboard } from "./friends
 const mockPush = jest.fn();
 const mockGetLifetimeGlobalLeaderboard = jest.fn();
 const mockGetWeeklyGlobalLeaderboard = jest.fn();
+const mockFetchApprovedPrayerIntentions = jest.fn();
+const firstIntention = { id: "intention-1", title: "Praying for Recovery" };
+const secondIntention = { id: "intention-2", title: "Praying for Peace" };
 
 jest.mock("expo-router", () => {
   const React = jest.requireActual("react") as typeof import("react");
@@ -48,6 +51,54 @@ jest.mock("@/features/dashboard/components", () => {
     ),
   };
 });
+jest.mock("@/features/prayer/intentions", () => ({
+  cacheApprovedPrayerIntentions: jest.fn(),
+  fetchApprovedPrayerIntentions: (...args: unknown[]) => mockFetchApprovedPrayerIntentions(...args),
+}));
+jest.mock("@/features/prayer/components", () => {
+  const { Pressable, Text, View } = jest.requireActual<typeof import("react-native")>("react-native");
+  return {
+    PrayersByOthers: ({
+      errorMessage,
+      hasMore,
+      intentions,
+      onCreateIntention,
+      onLoadMore,
+      onOpenIntention,
+      onOpenMyIntentions,
+      onRetry,
+      onSeeAll,
+    }: {
+      errorMessage?: string;
+      hasMore: boolean;
+      intentions: { id: string; title: string }[];
+      onCreateIntention: () => void;
+      onLoadMore: () => void;
+      onOpenIntention: (id: string) => void;
+      onOpenMyIntentions: () => void;
+      onRetry: () => void;
+      onSeeAll: () => void;
+    }) => (
+      <View>
+        <Text>Prayers by Others Section</Text>
+        {intentions.map((intention) => (
+          <Pressable
+            accessibilityLabel={`Open ${intention.title}`}
+            key={intention.id}
+            onPress={() => onOpenIntention(intention.id)}
+          >
+            <Text>{intention.title}</Text>
+          </Pressable>
+        ))}
+        <Pressable accessibilityLabel="Share an intention" onPress={onCreateIntention} />
+        <Pressable accessibilityLabel="Open my intentions" onPress={onOpenMyIntentions} />
+        <Pressable accessibilityLabel="See all intentions" onPress={onSeeAll} />
+        {hasMore ? <Pressable accessibilityLabel="Load more intentions" onPress={onLoadMore} /> : null}
+        {errorMessage ? <Pressable accessibilityLabel="Retry intentions" onPress={onRetry} /> : null}
+      </View>
+    ),
+  };
+});
 jest.mock("@/features/friends/friends.hooks", () => ({
   useFriendProfile: jest.fn(),
   useFriendRequests: jest.fn(),
@@ -66,6 +117,10 @@ describe("FriendsScreen", () => {
     mockFriendsDashboard(hooks);
     mockGetLifetimeGlobalLeaderboard.mockResolvedValue({ currentUserEntry: null, entries: [] });
     mockGetWeeklyGlobalLeaderboard.mockResolvedValue({ currentUserEntry: null, entries: [] });
+    mockFetchApprovedPrayerIntentions.mockResolvedValue({
+      data: [],
+      meta: { hasMore: false, limit: 10, nextOffset: null, offset: 0 },
+    });
   });
 
   it("renders friends, points, rank, and requests", async () => {
@@ -73,7 +128,7 @@ describe("FriendsScreen", () => {
 
     expect(screen.getByText("Community")).toBeTruthy();
     expect(screen.getByText("Compete with one another in prayer.")).toBeTruthy();
-    expect(screen.getByText("LEADERBOARD")).toBeTruthy();
+    expect(screen.getByText("Leaderboard")).toBeTruthy();
     expect(screen.getByText("240")).toBeTruthy();
     expect(screen.getByText("Virgin Mary (You)")).toBeTruthy();
     expect(screen.getByText("John Paul")).toBeTruthy();
@@ -152,5 +207,55 @@ describe("FriendsScreen", () => {
 
     await fireEvent.press(screen.getByLabelText("Decline friend request from John Paul"));
     expect(resolve).toHaveBeenCalledWith(johnRequest, "rejected");
+  });
+
+  it("shows Prayers by Others as the last card of Community", async () => {
+    await render(<FriendsScreen />);
+
+    const container = await screen.findByTestId("prayers-by-others-section-container");
+    expect(screen.getByText("Prayers by Others Section")).toBeTruthy();
+    const scrollContent = container.parent?.children ?? [];
+    expect(scrollContent.indexOf(container)).toBe(scrollContent.length - 1);
+  });
+
+  it("paginates public intentions and keeps all intention actions", async () => {
+    mockFetchApprovedPrayerIntentions
+      .mockResolvedValueOnce({
+        data: [firstIntention],
+        meta: { hasMore: true, limit: 10, nextOffset: 10, offset: 0 },
+      })
+      .mockResolvedValueOnce({
+        data: [secondIntention],
+        meta: { hasMore: false, limit: 10, nextOffset: null, offset: 10 },
+      });
+
+    await render(<FriendsScreen />);
+    expect(await screen.findByText(firstIntention.title)).toBeTruthy();
+
+    await fireEvent.press(screen.getByLabelText("Load more intentions"));
+    expect(await screen.findByText(secondIntention.title)).toBeTruthy();
+    expect(mockFetchApprovedPrayerIntentions).toHaveBeenNthCalledWith(2, { limit: 10, offset: 10 });
+
+    await fireEvent.press(screen.getByLabelText(`Open ${firstIntention.title}`));
+    await fireEvent.press(screen.getByLabelText("Share an intention"));
+    await fireEvent.press(screen.getByLabelText("Open my intentions"));
+    await fireEvent.press(screen.getByLabelText("See all intentions"));
+
+    expect(mockPush).toHaveBeenCalledWith({ pathname: "/intention-rosary", params: { intentionId: "intention-1" } });
+    expect(mockPush).toHaveBeenCalledWith("/create-prayer-intention");
+    expect(mockPush).toHaveBeenCalledWith("/my-prayer-intentions");
+    expect(mockPush).toHaveBeenCalledWith("/prayer-intentions");
+  });
+
+  it("retries public intentions after an error", async () => {
+    mockFetchApprovedPrayerIntentions.mockRejectedValueOnce(new Error("Network unavailable")).mockResolvedValueOnce({
+      data: [firstIntention],
+      meta: { hasMore: false, limit: 10, nextOffset: null, offset: 0 },
+    });
+
+    await render(<FriendsScreen />);
+
+    await fireEvent.press(await screen.findByLabelText("Retry intentions"));
+    expect(await screen.findByText(firstIntention.title)).toBeTruthy();
   });
 });
