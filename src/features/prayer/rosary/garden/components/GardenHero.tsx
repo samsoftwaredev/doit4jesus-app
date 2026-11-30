@@ -1,4 +1,3 @@
-import Feather from "@expo/vector-icons/Feather";
 import { Image } from "expo-image";
 import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
