@@ -18,8 +18,6 @@ const mockPause = jest.fn();
 const mockSeekBy = jest.fn();
 const mockPlayerProps = jest.fn();
 const mockRosaryPresence = jest.fn();
-const mockCapturePrevious = jest.fn();
-const mockLoadCelebration = jest.fn();
 const mockFocusCleanups: (() => void)[] = [];
 
 jest.mock("expo-router", () => ({
@@ -32,23 +30,6 @@ jest.mock("expo-router", () => ({
     }, [effect]);
   },
   useRouter: () => ({ back: mockBack, replace: mockReplace }),
-}));
-jest.mock("@/features/prayer/rosary/components/RosaryCelebration", () => {
-  const ReactNative = jest.requireActual<typeof import("react-native")>("react-native");
-  return {
-    RosaryCelebrationView: ({ onNext }: { onNext: () => void }) => (
-      <ReactNative.Pressable onPress={onNext} testID="mock-celebration" />
-    ),
-  };
-});
-jest.mock("@/features/prayer/rosary/components/RosaryCelebration/useRosaryCelebrationStats", () => ({
-  useRosaryCelebrationStats: () => ({
-    capturePrevious: mockCapturePrevious,
-    isLoading: false,
-    load: mockLoadCelebration,
-    reset: jest.fn(),
-    stats: null,
-  }),
 }));
 jest.mock("@/features/achievements", () => ({
   useAchievement: () => ({ queueAchievement: mockQueueAchievement }),
@@ -157,55 +138,50 @@ describe("RosaryVideoScreen", () => {
     expect(mockPause).toHaveBeenCalledTimes(1);
   });
 
-  it("records once at 85 percent, keeps playback active, and queues the confetti toast", async () => {
+  it("records once at 90 percent, keeps playback active, and queues the confetti toast", async () => {
     await renderScreen();
 
-    await act(async () => latestPlayerProps().onProgress({ currentTime: 849, duration: 1_000 }));
+    await act(async () => latestPlayerProps().onProgress({ currentTime: 899, duration: 1_000 }));
     expect(mockRecordRosaryActivity).not.toHaveBeenCalled();
+    expect(mockQueueAchievement).not.toHaveBeenCalled();
 
     await act(async () => latestPlayerProps().onStateChange("playing"));
-    await act(async () => latestPlayerProps().onProgress({ currentTime: 850, duration: 1_000 }));
-    await waitFor(() => expect(mockRecordRosaryActivity).toHaveBeenCalledTimes(1));
     await act(async () => latestPlayerProps().onProgress({ currentTime: 900, duration: 1_000 }));
+    await waitFor(() => expect(mockRecordRosaryActivity).toHaveBeenCalledTimes(1));
+    await act(async () => latestPlayerProps().onProgress({ currentTime: 950, duration: 1_000 }));
 
     expect(mockRecordRosaryActivity).toHaveBeenCalledTimes(1);
-    expect(mockPause).not.toHaveBeenCalled();
+    expect(mockQueueAchievement).toHaveBeenCalledTimes(1);
     expect(mockQueueAchievement).toHaveBeenCalledWith({ type: "rosary-video-complete" });
+    expect(mockPause).not.toHaveBeenCalled();
   });
 
-  it("shows the celebration at 95 percent without pausing, once the Rosary is recorded", async () => {
+  it("stays on the video after completion instead of opening a celebration page", async () => {
     await renderScreen();
 
-    await act(async () => latestPlayerProps().onProgress({ currentTime: 900, duration: 1_000 }));
-    await waitFor(() => expect(mockRecordRosaryActivity).toHaveBeenCalledTimes(1));
-    expect(mockCapturePrevious.mock.invocationCallOrder[0]).toBeLessThan(
-      mockRecordRosaryActivity.mock.invocationCallOrder[0],
-    );
-    expect(mockLoadCelebration).toHaveBeenCalledTimes(1);
-    expect(screen.queryByTestId("mock-celebration")).toBeNull();
-
     await act(async () => latestPlayerProps().onProgress({ currentTime: 950, duration: 1_000 }));
-    expect(screen.getByTestId("mock-celebration")).toBeTruthy();
-    expect(mockPause).not.toHaveBeenCalled();
+    await waitFor(() => expect(mockRecordRosaryActivity).toHaveBeenCalledTimes(1));
+    await act(async () => latestPlayerProps().onProgress({ currentTime: 990, duration: 1_000 }));
 
-    await fireEvent.press(screen.getByTestId("mock-celebration"));
-    expect(mockReplace).toHaveBeenCalledWith({ params: { scrollTo: "garden" }, pathname: "/prayer" });
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("rosary-video-completion-confetti")).toBeNull();
+    expect(screen.getByTestId("mock-youtube-player")).toBeTruthy();
   });
 
-  it("does not show the celebration when saving fails", async () => {
+  it("does not queue the toast when saving fails", async () => {
     mockRecordRosaryActivity.mockRejectedValueOnce(new Error("offline"));
     await renderScreen();
 
-    await act(async () => latestPlayerProps().onProgress({ currentTime: 96, duration: 100 }));
+    await act(async () => latestPlayerProps().onProgress({ currentTime: 90, duration: 100 }));
     await screen.findByText("Your Rosary could not be saved.");
-    expect(screen.queryByTestId("mock-celebration")).toBeNull();
+    expect(mockQueueAchievement).not.toHaveBeenCalled();
   });
 
   it("keeps a failed completion non-blocking and retries with the same idempotency key", async () => {
     mockRecordRosaryActivity.mockRejectedValueOnce(new Error("offline"));
     await renderScreen();
 
-    await act(async () => latestPlayerProps().onProgress({ currentTime: 85, duration: 100 }));
+    await act(async () => latestPlayerProps().onProgress({ currentTime: 90, duration: 100 }));
     const saveError = await screen.findByText("Your Rosary could not be saved.");
     expect(saveError.parent?.props.accessibilityRole).toBe("alert");
 
@@ -245,7 +221,7 @@ describe("RosaryVideoScreen", () => {
     expect(screen.getByRole("button", { name: "Reproducir Rosario en video" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Adelantar 15 segundos" })).toBeTruthy();
 
-    await act(async () => latestPlayerProps().onProgress({ currentTime: 85, duration: 100 }));
+    await act(async () => latestPlayerProps().onProgress({ currentTime: 90, duration: 100 }));
     const saveError = await screen.findByText("No se pudo guardar tu Rosario.");
     expect(saveError.parent?.props.accessibilityRole).toBe("alert");
   });
