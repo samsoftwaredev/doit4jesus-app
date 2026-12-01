@@ -1,14 +1,19 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
+import { LiturgySessionProvider } from "../liturgy-session";
 import { DailyLiturgyDashboard } from "./DailyLiturgyScreen";
+import { ScriptureReadingScreen } from "./ScriptureReadingScreen";
 
 let mockCurrentLocalDate = "2026-08-21";
 let mockLocale = "en-US";
 const mockQueueAchievement = jest.fn();
 
+const mockRouter = { back: jest.fn(), navigate: jest.fn(), push: jest.fn(), setParams: jest.fn() };
+
 jest.mock("expo-router", () => ({
+  Redirect: () => null,
   useFocusEffect: jest.fn((cb: () => void) => cb()),
-  useRouter: () => ({ back: jest.fn(), navigate: jest.fn(), push: jest.fn() }),
+  useRouter: () => mockRouter,
 }));
 
 jest.mock("@/features/liturgy", () => ({
@@ -72,6 +77,16 @@ const liturgy = {
   ],
   highlightedVerse: { citation: "Mt 22:37", text: "You shall love the Lord your God." },
 };
+
+/** The Mass tab's list and, sharing its state, the full page of one reading. */
+function MassTabWithReading({ readingId }: { readingId: string }) {
+  return (
+    <LiturgySessionProvider>
+      <DailyLiturgyDashboard />
+      <ScriptureReadingScreen readingId={readingId} />
+    </LiturgySessionProvider>
+  );
+}
 
 const emptyProgress = { completedReadingIds: [], country: "US", date: "2026-08-21" };
 
@@ -225,13 +240,9 @@ describe("DailyLiturgyDashboard", () => {
       country: "US",
       date: "2026-08-21",
     });
-    await render(<DailyLiturgyDashboard />);
-    await waitFor(() => expect(screen.getByText("Mt 22:34-40")).toBeTruthy());
+    await render(<MassTabWithReading readingId="gospel" />);
 
-    const toggle = screen.getByLabelText("Expand Gospel, Mt 22:34-40");
-    await fireEvent.press(toggle);
-
-    const scrollView = screen.getByLabelText("Gospel, Mt 22:34-40, Scripture text");
+    const scrollView = await screen.findByLabelText("Gospel, Mt 22:34-40, Scripture text");
     await fireEvent(scrollView, "layout", { nativeEvent: { layout: { height: 300 } } });
     await fireEvent(scrollView, "contentSizeChange", 0, 300);
 
@@ -244,7 +255,9 @@ describe("DailyLiturgyDashboard", () => {
         expect.objectContaining({ idempotencyKey: "00000000-0000-4000-8000-000000000000", readingDate: "2026-08-21" }),
       ),
     );
-    expect(screen.getByText("2 of 2 completed")).toBeTruthy();
+    // Both the Mass tab's progress and the reading page's own progress line update.
+    expect(screen.getAllByText("2 of 2 completed")).toHaveLength(2);
+    expect(screen.getByText("Completed")).toBeTruthy();
     expect(mockQueueAchievement).toHaveBeenCalledWith({ type: "daily-scripture-complete" });
     randomUUID.mockRestore();
   });
@@ -272,16 +285,14 @@ describe("DailyLiturgyDashboard", () => {
       country: "US",
       date: "2026-08-21",
     });
-    await render(<DailyLiturgyDashboard />);
-    await waitFor(() => expect(screen.getByText("Mt 22:34-40")).toBeTruthy());
+    await render(<MassTabWithReading readingId="gospel" />);
 
-    await fireEvent.press(screen.getByLabelText("Expand Gospel, Mt 22:34-40"));
-    const scrollView = screen.getByLabelText("Gospel, Mt 22:34-40, Scripture text");
+    const scrollView = await screen.findByLabelText("Gospel, Mt 22:34-40, Scripture text");
     await fireEvent(scrollView, "layout", { nativeEvent: { layout: { height: 300 } } });
     await fireEvent(scrollView, "contentSizeChange", 0, 300);
     await fireEvent.press(screen.getByText("Mark as Read"));
 
-    await waitFor(() => expect(screen.getByText("2 of 2 completed")).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByText("2 of 2 completed")).toHaveLength(2));
   });
 
   it("keeps the final reading incomplete and displays a retryable error when completion fails", async () => {
@@ -296,17 +307,38 @@ describe("DailyLiturgyDashboard", () => {
       country: "US",
       date: "2026-08-21",
     });
-    await render(<DailyLiturgyDashboard />);
-    await waitFor(() => expect(screen.getByText("Mt 22:34-40")).toBeTruthy());
+    await render(<MassTabWithReading readingId="gospel" />);
 
-    await fireEvent.press(screen.getByLabelText("Expand Gospel, Mt 22:34-40"));
-    const scrollView = screen.getByLabelText("Gospel, Mt 22:34-40, Scripture text");
+    const scrollView = await screen.findByLabelText("Gospel, Mt 22:34-40, Scripture text");
     await fireEvent(scrollView, "layout", { nativeEvent: { layout: { height: 300 } } });
     await fireEvent(scrollView, "contentSizeChange", 0, 300);
     await fireEvent.press(screen.getByText("Mark as Read"));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Your reading could not be saved. Please try again.");
-    expect(screen.getByText("1 of 2 completed")).toBeTruthy();
+    expect(screen.getAllByText("1 of 2 completed")).toHaveLength(2);
     expect(mockQueueAchievement).not.toHaveBeenCalled();
+  });
+
+  it("opens a reading on its own page instead of expanding it in the list", async () => {
+    await render(<DailyLiturgyDashboard />);
+    await waitFor(() => expect(screen.getByText("Mt 22:34-40")).toBeTruthy());
+
+    await fireEvent.press(screen.getByLabelText("Open Gospel, Mt 22:34-40"));
+
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/liturgy/[readingId]", params: { readingId: "gospel" } });
+    expect(screen.queryByText("You shall love the Lord.")).toBeNull();
+  });
+
+  it("shows readings that were already read as completed on the full page too", async () => {
+    loadDailyReadingProgress.mockResolvedValue({
+      completedReadingIds: ["first-reading"],
+      country: "US",
+      date: "2026-08-21",
+    });
+
+    await render(<MassTabWithReading readingId="first-reading" />);
+
+    expect(await screen.findByText("Completed")).toBeTruthy();
+    expect(screen.getAllByText("1 of 2 completed")).toHaveLength(2);
   });
 });

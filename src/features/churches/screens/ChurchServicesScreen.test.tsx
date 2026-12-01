@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { SectionList } from "react-native";
 
 import { i18n } from "@/localization";
 
@@ -101,5 +102,121 @@ describe("ChurchServicesScreen", () => {
     expect(await screen.findByText("We couldn’t load the church services.")).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Try Again" }));
     expect(await screen.findByText("Today")).toBeTruthy();
+  });
+
+  describe("opening on Today", () => {
+    const mockScrollTo = jest.fn();
+    const layout = (height: number) => ({ nativeEvent: { layout: { height, width: 390, x: 0, y: 0 } } });
+
+    beforeEach(() => {
+      mockScrollTo.mockReset();
+      jest
+        .spyOn(SectionList.prototype, "getScrollResponder")
+        .mockReturnValue({ scrollTo: mockScrollTo } as unknown as ReturnType<SectionList["getScrollResponder"]>);
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+      jest.useRealTimers();
+    });
+
+    async function renderList(services: unknown[] = [item("y", at(24, 9), "confession"), item("t", at(25, 8))]) {
+      mockGetUpcoming.mockResolvedValue(page(services));
+      await render(<ChurchServicesScreen now={now} />);
+      await screen.findByText("Today");
+    }
+
+    const yesterdayHeader = () => screen.getByText("Yesterday");
+    const yesterdayRow = () => screen.getByLabelText(/^Confession,/);
+
+    it("scrolls straight to Today once everything above it has been measured, and only once", async () => {
+      await renderList();
+      expect(mockScrollTo).not.toHaveBeenCalled();
+
+      await fireEvent(yesterdayHeader(), "layout", layout(40));
+      expect(mockScrollTo).not.toHaveBeenCalled();
+
+      await fireEvent(yesterdayRow(), "layout", layout(72));
+      expect(mockScrollTo).toHaveBeenCalledTimes(1);
+      expect(mockScrollTo).toHaveBeenCalledWith({ animated: false, y: 112 });
+
+      // Later re-measurements (for example after text resizes) never move the list again.
+      await fireEvent(yesterdayRow(), "layout", layout(90));
+      expect(mockScrollTo).toHaveBeenCalledTimes(1);
+    });
+
+    it("counts the empty-day footer when yesterday has no services", async () => {
+      await renderList([item("t", at(25, 8))]);
+
+      await fireEvent(yesterdayHeader(), "layout", layout(40));
+      expect(mockScrollTo).not.toHaveBeenCalled();
+
+      await fireEvent(screen.getAllByText("No services")[0], "layout", layout(36));
+      expect(mockScrollTo).toHaveBeenCalledWith({ animated: false, y: 76 });
+    });
+
+    it("adds up every row of a busy yesterday", async () => {
+      const busyYesterday = Array.from({ length: 12 }, (_, index) =>
+        item(`y${index}`, at(24, 6 + index), "confession"),
+      );
+      await renderList([...busyYesterday, item("t", at(25, 8))]);
+
+      await fireEvent(yesterdayHeader(), "layout", layout(40));
+      for (const row of screen.getAllByLabelText(/^Confession,/)) {
+        expect(mockScrollTo).not.toHaveBeenCalled();
+        await fireEvent(row, "layout", layout(70));
+      }
+
+      expect(mockScrollTo).toHaveBeenCalledTimes(1);
+      expect(mockScrollTo).toHaveBeenCalledWith({ animated: false, y: 40 + 12 * 70 });
+    });
+
+    it("falls back to an estimate if some rows never report a size", async () => {
+      jest.useFakeTimers();
+      await renderList([
+        item("y1", at(24, 9), "confession"),
+        item("y2", at(24, 11), "confession"),
+        item("t", at(25, 8)),
+      ]);
+      await fireEvent(yesterdayHeader(), "layout", layout(40));
+      await fireEvent(screen.getAllByLabelText(/^Confession,/)[0], "layout", layout(80));
+      expect(mockScrollTo).not.toHaveBeenCalled();
+
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(2000);
+      });
+
+      // Measured 40 + 80, plus the missing row estimated at the 60 average.
+      expect(mockScrollTo).toHaveBeenCalledWith({ animated: false, y: 180 });
+    });
+
+    it("never fights a user who has started scrolling", async () => {
+      await renderList();
+      await fireEvent(screen.getByTestId("church-services-list"), "scrollBeginDrag");
+
+      await fireEvent(yesterdayHeader(), "layout", layout(40));
+      await fireEvent(yesterdayRow(), "layout", layout(72));
+
+      expect(mockScrollTo).not.toHaveBeenCalled();
+    });
+
+    it("does not jump back to Today when the filter changes", async () => {
+      await renderList();
+      await fireEvent(yesterdayHeader(), "layout", layout(40));
+      await fireEvent(yesterdayRow(), "layout", layout(72));
+      expect(mockScrollTo).toHaveBeenCalledTimes(1);
+
+      await fireEvent.press(screen.getByRole("tab", { name: "Confession" }));
+      await fireEvent(yesterdayHeader(), "layout", layout(40));
+
+      expect(mockScrollTo).toHaveBeenCalledTimes(1);
+    });
+
+    it("renders enough rows up front that everything above Today is measured, however busy yesterday was", async () => {
+      const busyYesterday = Array.from({ length: 30 }, (_, index) => item(`y${index}`, at(24, 6 + (index % 12))));
+      await renderList([...busyYesterday, item("t", at(25, 8))]);
+
+      expect(screen.getByTestId("church-services-list").props.initialNumToRender).toBe(30 + 2 + 1 + 10);
+    });
   });
 });

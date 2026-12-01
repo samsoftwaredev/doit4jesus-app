@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "expo-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -20,6 +21,7 @@ import {
   recordDailyScriptureCompletion,
 } from "../index";
 import { parseDailyLiturgyData } from "../liturgy.api";
+import { usePublishLiturgySession } from "../liturgy-session";
 import { addDaysToIsoDate, canNavigateToNextLiturgyDate } from "../liturgy.dates";
 import type { DailyLiturgyViewModel, DailyReadingProgress } from "../liturgy.types";
 
@@ -68,6 +70,7 @@ export function DailyLiturgyDashboard({
   const { locale } = useAppLanguage();
   const styles = useThemedStyles(styleSheet);
   const { queueAchievement } = useAchievement();
+  const router = useRouter();
   const activeLoadRequest = useRef(0);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -167,9 +170,25 @@ export function DailyLiturgyDashboard({
     [liturgy, progress, queueAchievement],
   );
 
-  const completedReadingIds = liturgy?.completion.completed
-    ? liturgy.readings.map((reading) => reading.id)
-    : (progress?.completedReadingIds ?? []);
+  const completedReadingIds = useMemo(
+    () =>
+      liturgy?.completion.completed
+        ? liturgy.readings.map((reading) => reading.id)
+        : (progress?.completedReadingIds ?? []),
+    [liturgy, progress],
+  );
+
+  // Each reading opens on its own page, which completes readings through this same state and logic.
+  const session = useMemo(
+    () => (liturgy ? { completedReadingIds, completeReading, date: liturgy.date, readings: liturgy.readings } : null),
+    [completeReading, completedReadingIds, liturgy],
+  );
+  usePublishLiturgySession(session);
+
+  const openReading = useCallback(
+    (readingId: string) => router.push({ pathname: "/liturgy/[readingId]", params: { readingId } }),
+    [router],
+  );
 
   return (
     <View style={styles.dashboard}>
@@ -197,7 +216,7 @@ export function DailyLiturgyDashboard({
             readings={liturgy.readings}
             metadata={liturgy.metadata}
             season={liturgy.celebration.season}
-            onReadingComplete={completeReading}
+            onOpenReading={openReading}
             isNavigating={isLoading}
             nextDayDisabled={nextDayDisabled}
             nextDate={addDaysToIsoDate(selectedDate, 1)}

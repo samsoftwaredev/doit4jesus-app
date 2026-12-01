@@ -12,6 +12,7 @@ import { Button } from "@/components/ui";
 import { AuthProvider, useAuth } from "@/features/auth";
 import { AchievementProvider, AchievementToastHost, BadgeAwardSubscription } from "@/features/achievements";
 import { BackgroundMusicProvider, BackgroundMusicSideDrawerHandle } from "@/features/background-music";
+import { LiturgySessionProvider } from "@/features/liturgy/liturgy-session";
 import { getProfileAccessState, ProfileProvider, useCurrentProfile } from "@/features/profile";
 import { logDevelopmentError } from "@/lib/development-logger";
 import { supabase } from "@/lib/supabase";
@@ -151,6 +152,7 @@ export function RootNavigator() {
         <Stack.Screen name="prayer-intentions" />
         <Stack.Screen name="prayer-intention-prayers" />
         <Stack.Screen name="intention-rosary" />
+        <Stack.Screen name="liturgy" />
         <Stack.Screen name="create-prayer-intention" />
         <Stack.Screen name="my-prayer-intentions" />
         <Stack.Screen name="rosary" />
@@ -182,10 +184,12 @@ export function RootNavigator() {
   if (!isSignedIn || isPasswordRecovery || !hasCompleteProfile) return navigator;
 
   return (
-    <BackgroundMusicProvider>
-      {navigator}
-      <BackgroundMusicSideDrawerHandle />
-    </BackgroundMusicProvider>
+    <LiturgySessionProvider>
+      <BackgroundMusicProvider>
+        {navigator}
+        <BackgroundMusicSideDrawerHandle />
+      </BackgroundMusicProvider>
+    </LiturgySessionProvider>
   );
 }
 

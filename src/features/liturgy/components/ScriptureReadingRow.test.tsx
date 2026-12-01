@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
+import { i18n } from "@/localization";
+
 import { ScriptureReadingRow } from "./ScriptureReadingRow";
 
 const baseReading = {
@@ -10,149 +12,64 @@ const baseReading = {
 };
 
 describe("ScriptureReadingRow", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("en");
+  });
+
   it("renders the reading type and citation", async () => {
-    await render(
-      <ScriptureReadingRow
-        completed={false}
-        expanded={false}
-        onComplete={jest.fn()}
-        onToggle={jest.fn()}
-        reading={baseReading}
-      />,
-    );
+    await render(<ScriptureReadingRow completed={false} onOpen={jest.fn()} reading={baseReading} />);
+
     expect(screen.getByText("First Reading")).toBeTruthy();
     expect(screen.getByText("Ez 37:1-14")).toBeTruthy();
+    expect(screen.getByText("Read")).toBeTruthy();
   });
 
-  it("calls onToggle when the row header is pressed", async () => {
-    const onToggle = jest.fn();
-    await render(
-      <ScriptureReadingRow
-        completed={false}
-        expanded={false}
-        onComplete={jest.fn()}
-        onToggle={onToggle}
-        reading={baseReading}
-      />,
-    );
-    await fireEvent.press(screen.getByLabelText("Expand First Reading, Ez 37:1-14"));
-    expect(onToggle).toHaveBeenCalledTimes(1);
-  });
+  it("opens the reading on its own page when pressed, without showing the text inline", async () => {
+    const onOpen = jest.fn();
+    await render(<ScriptureReadingRow completed={false} onOpen={onOpen} reading={baseReading} />);
 
-  it("shows scripture text when expanded", async () => {
-    await render(
-      <ScriptureReadingRow
-        completed={false}
-        expanded
-        onComplete={jest.fn()}
-        onToggle={jest.fn()}
-        reading={baseReading}
-      />,
-    );
-    expect(screen.getByText("Dry bones, hear the word of the LORD.")).toBeTruthy();
-  });
+    await fireEvent.press(screen.getByLabelText("Open First Reading, Ez 37:1-14"));
 
-  it("hides scripture text when collapsed", async () => {
-    await render(
-      <ScriptureReadingRow
-        completed={false}
-        expanded={false}
-        onComplete={jest.fn()}
-        onToggle={jest.fn()}
-        reading={baseReading}
-      />,
-    );
+    expect(onOpen).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("Dry bones, hear the word of the LORD.")).toBeNull();
+    expect(screen.queryByText("Mark as Read")).toBeNull();
   });
 
-  it("labels the toggle button as Collapse when expanded", async () => {
+  it("explains that the reading opens on its own page", async () => {
+    await render(<ScriptureReadingRow completed={false} onOpen={jest.fn()} reading={baseReading} />);
+
+    expect(screen.getByLabelText("Open First Reading, Ez 37:1-14").props.accessibilityHint).toBe(
+      "Opens this Scripture reading on its own page.",
+    );
+  });
+
+  it("still opens a completed reading so it can be read again", async () => {
+    const onOpen = jest.fn();
+    await render(<ScriptureReadingRow completed onOpen={onOpen} reading={baseReading} />);
+
+    await fireEvent.press(screen.getByLabelText("Open First Reading, Ez 37:1-14"));
+
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it("names each reading type", async () => {
     await render(
       <ScriptureReadingRow
         completed={false}
-        expanded
-        onComplete={jest.fn()}
-        onToggle={jest.fn()}
-        reading={baseReading}
-      />,
-    );
-    expect(screen.getByLabelText("Collapse First Reading, Ez 37:1-14")).toBeTruthy();
-  });
-
-  it("shows 'Read to the End' button and disables it before scrolling to end", async () => {
-    await render(
-      <ScriptureReadingRow
-        completed={false}
-        expanded
-        onComplete={jest.fn()}
-        onToggle={jest.fn()}
-        reading={baseReading}
-      />,
-    );
-    expect(screen.getByText("Read to the End")).toBeTruthy();
-  });
-
-  it("shows 'Completed' when completed and expanded", async () => {
-    await render(
-      <ScriptureReadingRow completed expanded onComplete={jest.fn()} onToggle={jest.fn()} reading={baseReading} />,
-    );
-    expect(screen.getByText("Completed")).toBeTruthy();
-  });
-
-  it("calls onComplete after simulating content and viewport dimensions that reveal the end", async () => {
-    const onComplete = jest.fn(async () => undefined);
-    await render(
-      <ScriptureReadingRow
-        completed={false}
-        expanded
-        onComplete={onComplete}
-        onToggle={jest.fn()}
-        reading={baseReading}
-      />,
-    );
-
-    const scrollView = screen.getByLabelText("First Reading, Ez 37:1-14, Scripture text");
-
-    // Simulate the ScrollView layout so viewportHeight > 0
-    await fireEvent(scrollView, "layout", { nativeEvent: { layout: { height: 300 } } });
-    // Simulate content size so contentHeight matches viewport (short text fits fully)
-    await fireEvent(scrollView, "contentSizeChange", 0, 300);
-
-    await fireEvent.press(screen.getByText("Mark as Read"));
-    expect(onComplete).toHaveBeenCalledWith("first-reading");
-  });
-
-  it("shows an error alert when onComplete rejects", async () => {
-    const onComplete = jest.fn(async () => {
-      throw new Error("Network error");
-    });
-    await render(
-      <ScriptureReadingRow
-        completed={false}
-        expanded
-        onComplete={onComplete}
-        onToggle={jest.fn()}
-        reading={baseReading}
-      />,
-    );
-
-    const scrollView = screen.getByLabelText("First Reading, Ez 37:1-14, Scripture text");
-    await fireEvent(scrollView, "layout", { nativeEvent: { layout: { height: 300 } } });
-    await fireEvent(scrollView, "contentSizeChange", 0, 300);
-
-    await fireEvent.press(screen.getByText("Mark as Read"));
-    expect(screen.getByText("Your reading could not be saved. Please try again.")).toBeTruthy();
-  });
-
-  it("renders type label with underscores replaced by spaces", async () => {
-    await render(
-      <ScriptureReadingRow
-        completed={false}
-        expanded={false}
-        onComplete={jest.fn()}
-        onToggle={jest.fn()}
+        onOpen={jest.fn()}
         reading={{ ...baseReading, type: "RESPONSORIAL_PSALM" }}
       />,
     );
+
     expect(screen.getByText("Responsorial Psalm")).toBeTruthy();
+  });
+
+  it("speaks Spanish", async () => {
+    await i18n.changeLanguage("es");
+
+    await render(<ScriptureReadingRow completed={false} onOpen={jest.fn()} reading={baseReading} />);
+
+    expect(screen.getByText("Leer")).toBeTruthy();
+    expect(screen.getByLabelText("Abrir Primera lectura, Ez 37:1-14")).toBeTruthy();
   });
 });

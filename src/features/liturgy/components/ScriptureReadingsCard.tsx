@@ -1,5 +1,4 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -15,7 +14,8 @@ import { ScriptureReadingRow } from "./ScriptureReadingRow";
 interface ScriptureReadingsCardProps {
   completedReadingIds: string[];
   readings: DailyReading[];
-  onReadingComplete: (readingId: string) => Promise<void>;
+  /** Opens one reading on its own full page. */
+  onOpenReading: (readingId: string) => void;
   metadata: DailyLiturgyViewModel["metadata"];
   season: string;
   isNavigating?: boolean;
@@ -43,7 +43,7 @@ function formatNavDate(isoDate: string, locale: string) {
 export function ScriptureReadingsCard({
   completedReadingIds,
   readings,
-  onReadingComplete,
+  onOpenReading,
   metadata,
   season,
   isNavigating = false,
@@ -58,7 +58,6 @@ export function ScriptureReadingsCard({
   const styles = useThemedStyles(styleSheet);
   const completedCount = readings.filter((reading) => completedReadingIds.includes(reading.id)).length;
   const completionPercentage = readings.length === 0 ? 0 : (completedCount / readings.length) * 100;
-  const [expandedReadingId, setExpandedReadingId] = useState<string | null>(null);
 
   return (
     <Card fullWidth padding="md" style={styles.card}>
@@ -97,12 +96,8 @@ export function ScriptureReadingsCard({
           {readings.map((reading) => (
             <ScriptureReadingRow
               completed={completedReadingIds.includes(reading.id)}
-              expanded={expandedReadingId === reading.id}
               key={reading.id}
-              onComplete={onReadingComplete}
-              onToggle={() => {
-                setExpandedReadingId((current) => (current === reading.id ? null : reading.id));
-              }}
+              onOpen={() => onOpenReading(reading.id)}
               reading={reading}
             />
           ))}

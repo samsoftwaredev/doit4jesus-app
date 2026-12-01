@@ -1,7 +1,7 @@
 import Feather from "@expo/vector-icons/Feather";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, RefreshControl, SectionList, Text, View } from "react-native";
+import { Pressable, RefreshControl, SectionList, Text, View, type LayoutChangeEvent } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -30,6 +30,10 @@ const FILTERS: ServiceFilter[] = ["all", "mass", "confession", "adoration"];
 const PAGE_SIZE = 100;
 const MAX_PAGES = 10;
 const WINDOW_DAYS = WEEK_DAYS_BACK + WEEK_DAYS_AHEAD + 1;
+/** If some rows above Today never report a size, scroll with an estimate after this long. */
+const SCROLL_FALLBACK_MS = 1500;
+/** Rows rendered below Today's header on first layout. */
+const ROWS_AFTER_TODAY = 10;
 
 export type ChurchServicesScreenProps = {
   now?: Date;
@@ -58,6 +62,8 @@ export function ChurchServicesScreen({ now }: ChurchServicesScreenProps) {
   const locale = i18n.resolvedLanguage === "es" ? "es-MX" : "en-US";
   const listRef = useRef<SectionList<UpcomingChurchService, ServiceDaySection>>(null);
   const didScrollToToday = useRef(false);
+  const userHasScrolled = useRef(false);
+  const layoutHeights = useRef(new Map<string, number>());
   const [services, setServices] = useState<UpcomingChurchService[] | null>(null);
   const [hasError, setHasError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -87,24 +93,80 @@ export function ChurchServicesScreen({ now }: ChurchServicesScreenProps) {
   const todayKey = getLocalDateKey(currentNow);
   const todayIndex = sections.findIndex((section) => section.dateKey === todayKey);
 
-  // Open on Today so yesterday sits just above, reachable by scrolling up.
-  useEffect(() => {
-    if (!services || didScrollToToday.current || todayIndex < 0) return;
+  // Today's header is the flat index after every earlier section's header, rows, and footer.
+  const todayHeaderIndex = sections
+    .slice(0, Math.max(todayIndex, 0))
+    .reduce((count, section) => count + section.data.length + 2, 0);
+  const todayIndexRef = useRef(todayIndex);
+  todayIndexRef.current = todayIndex;
+
+  // Everything above Today's header that takes up space, so its measured heights add up to Today's offset.
+  const rowsAboveToday = useMemo(
+    () =>
+      sections
+        .slice(0, Math.max(todayIndex, 0))
+        .flatMap((section) => [
+          `h:${section.dateKey}`,
+          ...section.data.map((service) => `r:${service.id}`),
+          ...(section.data.length === 0 ? [`f:${section.dateKey}`] : []),
+        ]),
+    [sections, todayIndex],
+  );
+  const rowsAboveTodayRef = useRef(rowsAboveToday);
+  rowsAboveTodayRef.current = rowsAboveToday;
+
+  /**
+   * Scrolls so Today's header sits at the top, with yesterday just above it, by adding up the measured heights of
+   * everything above it. This avoids `scrollToLocation`, which does not scroll on web and fails for unmeasured rows.
+   * Without `force` it waits until every row above Today has reported its size.
+   */
+  const scrollToToday = useCallback((force = false) => {
+    if (didScrollToToday.current || userHasScrolled.current || todayIndexRef.current < 0) return;
+
+    const expected = rowsAboveTodayRef.current;
+    const measured = expected.flatMap((key) => layoutHeights.current.get(key) ?? []);
+    if (!force && measured.length < expected.length) return;
+    if (expected.length > 0 && measured.length === 0) return;
+
+    const measuredTotal = measured.reduce((total, height) => total + height, 0);
+    const missing = expected.length - measured.length;
+    const offset = measuredTotal + (missing > 0 ? (measuredTotal / measured.length) * missing : 0);
     didScrollToToday.current = true;
-    const timer = setTimeout(() => {
-      try {
-        listRef.current?.scrollToLocation({
-          animated: false,
-          itemIndex: 0,
-          sectionIndex: todayIndex,
-          viewOffset: 0,
-        });
-      } catch {
-        // The list may not be measured yet; staying at the top is an acceptable fallback.
-      }
-    }, 0);
-    return () => clearTimeout(timer);
-  }, [services, todayIndex]);
+    if (offset > 0) listRef.current?.getScrollResponder()?.scrollTo({ animated: false, y: offset });
+  }, []);
+
+  /** Remembers how tall a header, row, or footer turned out to be, and scrolls once all of them are known. */
+  const recordLayout = useCallback(
+    (key: string) => (event: LayoutChangeEvent) => {
+      layoutHeights.current.set(key, event.nativeEvent.layout.height);
+      scrollToToday();
+    },
+    [scrollToToday],
+  );
+
+  /** Once the user takes over scrolling, Today is no longer forced on them. */
+  const handleScrollBeginDrag = useCallback(() => {
+    userHasScrolled.current = true;
+  }, []);
+
+  const isListShown = services !== null && services.length > 0;
+  useEffect(
+    /** Fallback: if a row above Today never reports a size, scroll using an estimate instead of staying at the top. */
+    function scrollWithEstimateIfNeeded() {
+      if (!isListShown) return;
+      const timer = setTimeout(() => {
+        scrollToToday(true);
+        if (!didScrollToToday.current && !userHasScrolled.current) {
+          logDevelopmentError(
+            "scrolling to Today in the church services list",
+            new Error("No row above Today reported a size"),
+          );
+        }
+      }, SCROLL_FALLBACK_MS);
+      return () => clearTimeout(timer);
+    },
+    [isListShown, scrollToToday],
+  );
 
   function formatDayTitle(dateKey: string): string {
     if (dateKey === todayKey) return t("churches.servicesPage.today");
@@ -191,7 +253,8 @@ export function ChurchServicesScreen({ now }: ChurchServicesScreenProps) {
       ) : (
         <SectionList
           contentContainerStyle={styles.listContent}
-          onScrollToIndexFailed={() => undefined}
+          initialNumToRender={todayHeaderIndex + 1 + ROWS_AFTER_TODAY}
+          onScrollBeginDrag={handleScrollBeginDrag}
           ref={listRef}
           refreshControl={<RefreshControl onRefresh={() => void onRefresh()} refreshing={refreshing} />}
           renderItem={({ item }) => {
@@ -200,6 +263,7 @@ export function ChurchServicesScreen({ now }: ChurchServicesScreenProps) {
               <View
                 accessibilityLabel={`${t(`churches.servicesPage.short.${item.serviceType}`)}, ${formatTimeRange(item)}, ${item.churchName}`}
                 accessible
+                onLayout={recordLayout(`r:${item.id}`)}
                 style={[styles.row, ended && styles.rowEnded]}
               >
                 <Feather
@@ -225,11 +289,17 @@ export function ChurchServicesScreen({ now }: ChurchServicesScreenProps) {
           }}
           renderSectionFooter={({ section }) =>
             section.data.length === 0 ? (
-              <Text style={styles.noServices}>{t("churches.servicesPage.noServices")}</Text>
+              <Text onLayout={recordLayout(`f:${section.dateKey}`)} style={styles.noServices}>
+                {t("churches.servicesPage.noServices")}
+              </Text>
             ) : null
           }
           renderSectionHeader={({ section }) => (
-            <View accessibilityRole="header" style={styles.sectionHeader}>
+            <View
+              accessibilityRole="header"
+              onLayout={recordLayout(`h:${section.dateKey}`)}
+              style={styles.sectionHeader}
+            >
               <Text style={[styles.sectionTitle, section.dateKey === todayKey && styles.sectionTitleToday]}>
                 {formatDayTitle(section.dateKey)}
               </Text>

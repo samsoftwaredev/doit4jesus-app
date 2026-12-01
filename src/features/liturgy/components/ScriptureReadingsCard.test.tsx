@@ -10,13 +10,13 @@ describe("ScriptureReadingsCard", () => {
     await i18n.changeLanguage("en");
   });
 
-  it("reveals reading text with the chevron instead of navigating away", async () => {
-    const onReadingComplete = jest.fn(async () => undefined);
+  it("opens a reading on its own page instead of expanding it inline", async () => {
+    const onOpenReading = jest.fn();
     await render(
       <ScriptureReadingsCard
         completedReadingIds={[]}
         metadata={{ country: "US", psalterWeek: 4, sundayCycle: "A", weekdayCycle: "II" }}
-        onReadingComplete={onReadingComplete}
+        onOpenReading={onOpenReading}
         readings={[
           {
             citation: "Ez 37:1-14",
@@ -24,24 +24,24 @@ describe("ScriptureReadingsCard", () => {
             text: "Dry bones, hear the word of the LORD.",
             type: "FIRST_READING",
           },
+          { citation: "Mt 22:34-40", id: "gospel", text: "You shall love the Lord.", type: "GOSPEL" },
         ]}
         season="ORDINARY_TIME"
       />,
     );
 
+    await fireEvent.press(screen.getByLabelText("Open Gospel, Mt 22:34-40"));
+
+    expect(onOpenReading).toHaveBeenCalledWith("gospel");
     expect(screen.queryByText("Dry bones, hear the word of the LORD.")).toBeNull();
-
-    await fireEvent.press(screen.getByLabelText("Expand First Reading, Ez 37:1-14"));
-
-    expect(screen.getByText("Dry bones, hear the word of the LORD.")).toBeTruthy();
-    expect(screen.getByLabelText("Collapse First Reading, Ez 37:1-14")).toBeTruthy();
+    expect(screen.queryByText("You shall love the Lord.")).toBeNull();
   });
 
   it("explains the daily Scripture completion flow in both supported languages", async () => {
     const props: ComponentProps<typeof ScriptureReadingsCard> = {
       completedReadingIds: [],
       metadata: { country: "US", psalterWeek: 4, sundayCycle: "A", weekdayCycle: "II" },
-      onReadingComplete: jest.fn(async () => undefined),
+      onOpenReading: jest.fn(),
       readings: [],
       season: "ORDINARY_TIME",
     };
@@ -62,7 +62,7 @@ describe("ScriptureReadingsCard", () => {
       <ScriptureReadingsCard
         completedReadingIds={[]}
         metadata={{ country: "US", psalterWeek: 4, sundayCycle: "A", weekdayCycle: "II" }}
-        onReadingComplete={jest.fn(async () => undefined)}
+        onOpenReading={jest.fn()}
         readings={[
           { citation: "Ez 37:1-14", id: "first-reading", text: "Dry bones, hear the word.", type: "FIRST_READING" },
           { citation: "Mt 22:34-40", id: "gospel", text: "You shall love the Lord.", type: "GOSPEL" },
