@@ -6,7 +6,7 @@ import { useAppTheme } from "@/theme/AppThemeProvider";
 import { useThemedStyles } from "@/theme/createThemedStyles";
 
 import { cardIconProps } from "./cardChrome";
-import { cardPaddingStyles, cardVariantConfig, styles as styleSheet } from "./Card.styles";
+import { cardPaddingStyles, getCardVariantConfig, styles as styleSheet } from "./Card.styles";
 import type { CardProps } from "./Card.types";
 
 /** Renders a responsive themed content surface with optional header and footer regions. */
@@ -32,8 +32,8 @@ export function Card({
   testID,
 }: CardProps) {
   const styles = useThemedStyles(styleSheet);
-  const variantStyle = cardVariantConfig[variant];
   const { theme } = useAppTheme();
+  const variantStyle = getCardVariantConfig(theme)[variant];
   const iconProps = cardIconProps(theme);
   const hasStandardHeader = Boolean(title || subtitle || headerRight);
 

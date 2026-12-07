@@ -14,6 +14,7 @@ type AuthScreenProps = {
   children: React.ReactNode;
   appleAuthDisabled?: boolean;
   appleAuthLoading?: boolean;
+  compactHeader?: boolean;
   googleAuthDisabled?: boolean;
   googleAuthLoading?: boolean;
   onGoogleAuth?: () => void;
@@ -32,6 +33,7 @@ export function AuthScreen({
   children,
   appleAuthDisabled = false,
   appleAuthLoading = false,
+  compactHeader = false,
   googleAuthDisabled = false,
   googleAuthLoading = false,
   onGoogleAuth,
@@ -48,6 +50,7 @@ export function AuthScreen({
       contentContainerStyle={styles.content}
       description={subtitle}
       eyebrow={t("auth.eyebrow")}
+      headerVariant={compactHeader ? "compact" : undefined}
       onBack={() => router.back()}
       title={title}
     >

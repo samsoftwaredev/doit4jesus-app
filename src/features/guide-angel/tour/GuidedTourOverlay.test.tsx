@@ -30,6 +30,7 @@ const tabBarSpec: TabBarSpec = {
 
 const next = jest.fn();
 const finish = jest.fn();
+const previous = jest.fn();
 const measureTarget = jest.fn();
 
 function value(stepIndex: number | null, overrides: Partial<TourContextValue> = {}): TourContextValue {
@@ -37,6 +38,7 @@ function value(stepIndex: number | null, overrides: Partial<TourContextValue> = 
     finish,
     measureTarget,
     next,
+    previous,
     registerTarget: jest.fn(),
     setTabBarSpec: jest.fn(),
     start: jest.fn(),
@@ -144,22 +146,42 @@ describe("GuidedTourOverlay", () => {
   it("skips from the middle of the tour", async () => {
     await renderTour(stepIndexOf("mass"));
 
-    await fireEvent.press(screen.getByText("Skip tour"));
+    await fireEvent.press(screen.getByRole("button", { name: "Skip tour" }));
 
     expect(finish).toHaveBeenCalledTimes(1);
     expect(next).not.toHaveBeenCalled();
   });
 
-  it("ends on a cheering goodbye whose button finishes the tour and has no skip", async () => {
+  it("ends on a cheering goodbye whose button finishes the tour and has no close button", async () => {
     await renderTour(TOUR_STEPS.length - 1);
 
     expect(screen.getByRole("header", { name: "You're all set!" })).toBeTruthy();
     expect(screen.getByTestId("tour-angel-cheer")).toBeTruthy();
-    expect(screen.queryByText("Skip tour")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Skip tour" })).toBeNull();
     expect(screen.queryByTestId("guided-tour-tab-ring")).toBeNull();
 
     await fireEvent.press(screen.getByText("Let's go!"));
     expect(finish).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes back with Previous, which is disabled on the first step", async () => {
+    await renderTour(stepIndexOf("mass"));
+    await fireEvent.press(screen.getByRole("button", { name: "Previous" }));
+    expect(previous).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables Previous on the welcome step", async () => {
+    await renderTour(0);
+    expect(screen.getByRole("button", { name: "Previous" }).props.accessibilityState.disabled).toBe(true);
+  });
+
+  it("keeps the card docked above the tab bar on every kind of step", async () => {
+    for (const key of ["welcome", "rosary", "done"]) {
+      const rendered = await renderTour(stepIndexOf(key));
+      const style = Object.assign({}, ...[screen.getByTestId("guided-tour-guide").props.style].flat(2));
+      expect(style).toMatchObject({ bottom: 64 + 12 + 8, left: 20, width: 360 });
+      await rendered.unmount();
+    }
   });
 
   it("announces progress through the steps", async () => {
@@ -174,7 +196,8 @@ describe("GuidedTourOverlay", () => {
     await renderTour(stepIndexOf("community"));
 
     expect(screen.getByRole("header", { name: "Comunidad" })).toBeTruthy();
-    expect(screen.getByText("Omitir recorrido")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Omitir recorrido" })).toBeTruthy();
+    expect(screen.getByText("Anterior")).toBeTruthy();
     expect(screen.getByText("Siguiente")).toBeTruthy();
   });
 

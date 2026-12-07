@@ -44,7 +44,7 @@ export default function ForgotPasswordScreen() {
   };
 
   return (
-    <AuthScreen title={t("auth.resetPassword")} subtitle={t("auth.resetDescription")}>
+    <AuthScreen compactHeader title={t("auth.resetPassword")} subtitle={t("auth.resetDescription")}>
       <AuthTextInput
         accessibilityLabel={t("auth.email")}
         autoCapitalize="none"

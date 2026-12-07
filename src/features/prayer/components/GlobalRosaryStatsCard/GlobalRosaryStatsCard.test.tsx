@@ -4,6 +4,14 @@ import { i18n } from "@/localization";
 
 import { GlobalRosaryStatsCard } from "./GlobalRosaryStatsCard";
 
+const mockUseIsFocused = jest.fn(() => true);
+
+jest.mock("expo-router", () => ({ useIsFocused: () => mockUseIsFocused() }));
+jest.mock("@/features/churches/components/EarthGlobeBackdrop", () => {
+  const { Text } = jest.requireActual("react-native");
+  return { EarthGlobeBackdrop: ({ paused }: { paused: boolean }) => <Text>{paused ? "still" : "spinning"}</Text> };
+});
+
 describe("GlobalRosaryStatsCard", () => {
   beforeEach(async () => {
     await i18n.changeLanguage("en");
@@ -58,6 +66,17 @@ describe("GlobalRosaryStatsCard", () => {
       />,
     );
     expect(screen.getByText("Your contribution: 0")).toBeTruthy();
+  });
+
+  it("spins the globe behind the card only while the screen is focused", async () => {
+    const card = <GlobalRosaryStatsCard error={false} isLoading onRetry={jest.fn()} stats={null} />;
+    const rendered = await render(card);
+    expect(screen.getByText("spinning", { includeHiddenElements: true })).toBeTruthy();
+
+    mockUseIsFocused.mockReturnValue(false);
+    await rendered.rerender(<GlobalRosaryStatsCard error={false} isLoading onRetry={jest.fn()} stats={null} />);
+    expect(screen.getByText("still", { includeHiddenElements: true })).toBeTruthy();
+    mockUseIsFocused.mockReturnValue(true);
   });
 
   it("provides loading and recoverable failure states", async () => {

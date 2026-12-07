@@ -57,6 +57,18 @@ describe("TourProvider", () => {
     expect(onFinish).toHaveBeenCalledTimes(1);
   });
 
+  it("steps back, but not before the first step", async () => {
+    const { result } = await renderHook(() => useTourInternals(), { wrapper: wrapper() });
+
+    await act(async () => result.current.start());
+    await act(async () => result.current.previous());
+    expect(result.current.stepIndex).toBe(0);
+
+    await act(async () => result.current.next());
+    await act(async () => result.current.previous());
+    expect(result.current.stepIndex).toBe(0);
+  });
+
   it("lets the user skip from any step", async () => {
     const onFinish = jest.fn();
     const { result } = await renderHook(() => useTourInternals(), { wrapper: wrapper(onFinish) });

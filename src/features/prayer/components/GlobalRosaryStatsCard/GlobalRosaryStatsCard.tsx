@@ -1,9 +1,11 @@
 import Feather from "@expo/vector-icons/Feather";
+import { useIsFocused } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import type { GlobalRosaryStats } from "@/features/prayer/data/globalRosaryStats.api";
 import { CardHeading, Skeleton } from "@/components/ui";
+import { EarthGlobeBackdrop } from "@/features/churches/components/EarthGlobeBackdrop";
 import { useAppLanguage } from "@/localization";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 import { theme } from "@/theme/tokens";
@@ -22,6 +24,7 @@ export function GlobalRosaryStatsCard({ error, isLoading, onRetry, stats }: Glob
   const { t } = useTranslation();
   const { locale } = useAppLanguage();
   const styles = useThemedStyles(styleSheet);
+  const isFocused = useIsFocused();
   const contribution = stats?.currentUserContribution ?? null;
   const formattedTotal = stats ? new Intl.NumberFormat(locale).format(stats.totalRosariesPrayed) : null;
   const formattedContribution = contribution ? new Intl.NumberFormat(locale).format(contribution.rosariesPrayed) : null;
@@ -33,6 +36,16 @@ export function GlobalRosaryStatsCard({ error, isLoading, onRetry, stats }: Glob
 
   return (
     <OrnateCard style={styles.card}>
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        pointerEvents="none"
+        style={styles.globeLayer}
+        testID="global-rosary-globe"
+      >
+        <EarthGlobeBackdrop paused={!isFocused} />
+        <View style={styles.globeScrim} />
+      </View>
       <CardHeading icon="globe" title={t("prayerHome.globalStats.title")} />
 
       {isLoading ? (
@@ -116,7 +129,8 @@ const styleSheet = createThemedStyles((currentTheme) => ({
   },
   contributionPanel: {
     alignItems: "center",
-    backgroundColor: currentTheme.colors.badge.successBackground,
+    // Slightly see-through (hex alpha) so the globe stays visible behind the panel.
+    backgroundColor: `${currentTheme.colors.badge.successBackground}D9`,
     borderColor: currentTheme.colors.semantic.successBorder,
     borderRadius: currentTheme.radii.lg,
     borderWidth: currentTheme.borderWidths.thin,
@@ -139,6 +153,16 @@ const styleSheet = createThemedStyles((currentTheme) => ({
     ...currentTheme.typography.body,
     color: currentTheme.colors.text.secondary,
     textAlign: "center",
+  },
+  globeLayer: { bottom: 0, left: 0, position: "absolute", right: 0, top: 0 },
+  globeScrim: {
+    backgroundColor: currentTheme.rosary.colors.card,
+    bottom: 0,
+    left: 0,
+    opacity: 0.35,
+    position: "absolute",
+    right: 0,
+    top: 0,
   },
   loadingState: {
     alignItems: "center",

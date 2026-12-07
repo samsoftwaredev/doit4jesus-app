@@ -1,8 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
 
 import LandingScreen from "@/app/index";
-import { darkTheme, lightTheme } from "@/theme/tokens";
+import { darkTheme } from "@/theme/tokens";
 import type { AppTheme } from "@/theme/tokens";
 
 let mockColorScheme: "light" | "dark" = "dark";
@@ -33,7 +32,7 @@ jest.mock("@/hooks/useResponsiveLayout", () => ({
   }),
 }));
 
-describe("LandingScreen difference callout", () => {
+describe("LandingScreen carousel", () => {
   beforeEach(() => {
     mockPush.mockClear();
     mockColorScheme = "dark";
@@ -43,30 +42,30 @@ describe("LandingScreen difference callout", () => {
   it("opens the login route from the sign-in action", async () => {
     await render(<LandingScreen />);
 
+    expect(screen.getByLabelText("Do It for Jesus")).toBeTruthy();
+    expect(screen.queryByLabelText("shield-cross")).toBeNull();
+
     await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
 
     expect(mockPush).toHaveBeenCalledWith("/login");
   });
 
-  it.each([
-    ["dark", darkTheme],
-    ["light", lightTheme],
-  ] as const)("uses readable %s-theme callout colors", async (colorScheme, selectedTheme) => {
-    mockColorScheme = colorScheme;
-    mockAppTheme = selectedTheme;
+  it("shows the requested three-view sequence and start action", async () => {
     await render(<LandingScreen />);
 
-    const intro = screen.getByText("DoIt4Jesus helps you fight.");
-    const detail = screen.getByText(
-      "Your Catholic life becomes an adventure where what you do in the real world determines what happens in the game.",
-    );
-    const calloutStyle = StyleSheet.flatten(intro.parent?.props.style);
-
-    expect(calloutStyle).toMatchObject({
-      backgroundColor: selectedTheme.colors.surface.navy,
-      borderColor: selectedTheme.colors.border.warning,
-    });
-    expect(StyleSheet.flatten(intro.props.style)).toMatchObject({ color: selectedTheme.rosary.colors.goldBright });
-    expect(StyleSheet.flatten(detail.props.style)).toMatchObject({ color: selectedTheme.colors.text.secondary });
+    expect(screen.getByRole("header", { name: "THIS ISN'T ANOTHER PRAYER APP." })).toBeTruthy();
+    expect(screen.queryByText(/Most apps focus on one part of your faith life/)).toBeNull();
+    expect(screen.getByRole("header", { name: "MAKE FAITH A DAILY HABIT" })).toBeTruthy();
+    for (const line of ["Grow closer to Christ.", "More than prayer", "More than Scripture", "More than Rosaries"]) {
+      expect(screen.getByText(line)).toBeTruthy();
+    }
+    expect(screen.getByText("Gamified habits that last.")).toBeTruthy();
+    expect(screen.getByTestId("landing-difference-highlight")).toBeTruthy();
+    expect(screen.getByText("Rosary, Scripture, liturgy")).toBeTruthy();
+    expect(screen.getByText("Friends & leaderboards")).toBeTruthy();
+    expect(screen.getByRole("header", { name: "GROW TOGETHER" })).toBeTruthy();
+    expect(screen.getByText("Become better Catholics")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Start your journey" })).toBeTruthy();
+    expect(screen.queryByRole("header", { name: "SAINTHOOD." })).toBeNull();
   });
 });

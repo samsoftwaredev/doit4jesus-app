@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { ChurchTodayStrip } from "@/features/churches";
-import { MomentForPrayer } from "@/features/prayer/components";
+import { MomentForPrayer } from "@/features/prayer/components/MomentForPrayer";
 import { getRosaryContent } from "@/features/prayer/rosary/data/localizedRosaryContent";
 import { getRosaryMysterySetFromContent } from "@/features/prayer/rosary/data/rosaryMysteries";
 import { getTodayRosaryMysteryType, getWeekdayLabel, localIsoDateToDate } from "@/features/prayer/rosary/data/schedule";

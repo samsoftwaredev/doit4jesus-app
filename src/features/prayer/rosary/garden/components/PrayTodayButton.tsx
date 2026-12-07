@@ -1,6 +1,6 @@
 import Feather from "@expo/vector-icons/Feather";
 import * as Haptics from "expo-haptics";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
   useAnimatedStyle,
@@ -55,10 +55,6 @@ export function PrayTodayButton({ onPress }: PrayTodayButtonProps) {
           start={{ x: 0, y: 0 }}
           style={styles.button}
         >
-          <View style={styles.rosaryIcon}>
-            <Feather accessible={false} color={theme.colors.text.white} name="circle" size={theme.sizes.iconSmall} />
-            <Feather accessible={false} color={theme.colors.text.white} name="plus" size={theme.sizes.iconXs} />
-          </View>
           <Text style={styles.label}>{t("rosary.garden.prayToday")}</Text>
           <Feather
             accessible={false}

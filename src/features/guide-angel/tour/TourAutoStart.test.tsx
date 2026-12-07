@@ -19,6 +19,7 @@ function contextValue(stepIndex: number | null = null): TourContextValue {
     finish: jest.fn(),
     measureTarget: jest.fn(),
     next: jest.fn(),
+    previous: jest.fn(),
     registerTarget: jest.fn(),
     setTabBarSpec: jest.fn(),
     start,

@@ -1,6 +1,7 @@
 import type { ViewStyle } from "react-native";
 
-import { createThemedStyles, createThemedValue } from "@/theme/createThemedStyles";
+import { createThemedStyles } from "@/theme/createThemedStyles";
+import type { AppTheme } from "@/theme/tokens";
 
 import { cardChrome, cardTitleStyle } from "./cardChrome";
 import type { CardPadding, CardVariant } from "./Card.types";
@@ -11,46 +12,46 @@ type CardVariantConfig = {
   shadow: ViewStyle;
 };
 
-export const cardVariantConfig = createThemedValue(
-  (theme) =>
-    ({
-      default: {
-        backgroundColor: theme.colors.surface.navy,
-        borderColor: theme.colors.gold.strong,
-        shadow: theme.shadows.none,
-      },
-      elevated: {
-        backgroundColor: theme.colors.surface.navy,
-        borderColor: theme.colors.gold.strong,
-        shadow: theme.shadows.small,
-      },
-      outlined: {
-        backgroundColor: theme.colors.surface.tertiary,
-        borderColor: theme.colors.gold.strong,
-        shadow: theme.shadows.none,
-      },
-      success: {
-        backgroundColor: theme.colors.surface.navy,
-        borderColor: theme.colors.semantic.successBorder,
-        shadow: theme.shadows.none,
-      },
-      info: {
-        backgroundColor: theme.colors.surface.navy,
-        borderColor: theme.colors.semantic.infoBorder,
-        shadow: theme.shadows.none,
-      },
-      warning: {
-        backgroundColor: theme.colors.surface.navy,
-        borderColor: theme.colors.semantic.warningBorder,
-        shadow: theme.shadows.none,
-      },
-      danger: {
-        backgroundColor: theme.colors.surface.navy,
-        borderColor: theme.colors.semantic.dangerBorder,
-        shadow: theme.shadows.none,
-      },
-    }) as const satisfies Record<CardVariant, CardVariantConfig>,
-);
+/** Takes the theme as an argument so React Compiler recomputes the colors when the appearance changes. */
+export function getCardVariantConfig(theme: AppTheme) {
+  return {
+    default: {
+      backgroundColor: theme.colors.surface.navy,
+      borderColor: theme.colors.gold.strong,
+      shadow: theme.shadows.none,
+    },
+    elevated: {
+      backgroundColor: theme.colors.surface.navy,
+      borderColor: theme.colors.gold.strong,
+      shadow: theme.shadows.small,
+    },
+    outlined: {
+      backgroundColor: theme.colors.surface.tertiary,
+      borderColor: theme.colors.gold.strong,
+      shadow: theme.shadows.none,
+    },
+    success: {
+      backgroundColor: theme.colors.surface.navy,
+      borderColor: theme.colors.semantic.successBorder,
+      shadow: theme.shadows.none,
+    },
+    info: {
+      backgroundColor: theme.colors.surface.navy,
+      borderColor: theme.colors.semantic.infoBorder,
+      shadow: theme.shadows.none,
+    },
+    warning: {
+      backgroundColor: theme.colors.surface.navy,
+      borderColor: theme.colors.semantic.warningBorder,
+      shadow: theme.shadows.none,
+    },
+    danger: {
+      backgroundColor: theme.colors.surface.navy,
+      borderColor: theme.colors.semantic.dangerBorder,
+      shadow: theme.shadows.none,
+    },
+  } as const satisfies Record<CardVariant, CardVariantConfig>;
+}
 
 export const cardPaddingStyles = createThemedStyles((theme) => ({
   none: {

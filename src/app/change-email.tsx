@@ -44,7 +44,7 @@ export default function ChangeEmailScreen() {
   };
 
   return (
-    <AuthScreen title={t("auth.changeEmail")} subtitle={t("auth.changeEmailDescription")}>
+    <AuthScreen compactHeader title={t("auth.changeEmail")} subtitle={t("auth.changeEmailDescription")}>
       <AuthTextInput
         accessibilityLabel={t("auth.newEmail")}
         autoCapitalize="none"

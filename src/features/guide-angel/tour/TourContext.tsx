@@ -18,6 +18,8 @@ export type TourContextValue = {
   /** Measures a registered section in window coordinates, retrying while it mounts. Resolves null if it never appears. */
   measureTarget: (id: TourTargetId) => Promise<Rect | null>;
   next: () => void;
+  /** Goes back one step; does nothing on the first one. */
+  previous: () => void;
   registerTarget: (id: TourTargetId, node: View | null) => void;
   setTabBarSpec: (spec: TabBarSpec | null) => void;
   start: () => void;
@@ -30,6 +32,7 @@ export const TourContext = createContext<TourContextValue>({
   finish: noop,
   measureTarget: async () => null,
   next: noop,
+  previous: noop,
   registerTarget: noop,
   setTabBarSpec: noop,
   start: noop,
@@ -89,6 +92,11 @@ export function TourProvider({ children, onFinish }: TourProviderProps) {
     else goTo(current + 1);
   }, [finish, goTo]);
 
+  const previous = useCallback(() => {
+    const current = stepIndexRef.current;
+    if (current !== null && current > 0) goTo(current - 1);
+  }, [goTo]);
+
   const registerTarget = useCallback((id: TourTargetId, node: View | null) => {
     if (node) targetsRef.current.set(id, node);
     else targetsRef.current.delete(id);
@@ -110,8 +118,8 @@ export function TourProvider({ children, onFinish }: TourProviderProps) {
   }, []);
 
   const value = useMemo<TourContextValue>(
-    () => ({ finish, measureTarget, next, registerTarget, setTabBarSpec, start, stepIndex, tabBarSpec }),
-    [finish, measureTarget, next, registerTarget, setTabBarSpec, start, stepIndex, tabBarSpec],
+    () => ({ finish, measureTarget, next, previous, registerTarget, setTabBarSpec, start, stepIndex, tabBarSpec }),
+    [finish, measureTarget, next, previous, registerTarget, setTabBarSpec, start, stepIndex, tabBarSpec],
   );
 
   return <TourContext.Provider value={value}>{children}</TourContext.Provider>;

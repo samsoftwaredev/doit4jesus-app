@@ -98,6 +98,7 @@ export default function SignInScreen() {
 
   return (
     <AuthScreen
+      compactHeader
       appleAuthDisabled={Boolean(configurationError) || isSubmitting || isGoogleSubmitting}
       appleAuthLoading={isAppleSubmitting}
       googleAuthDisabled={Boolean(configurationError) || isSubmitting}

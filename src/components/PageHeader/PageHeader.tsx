@@ -57,7 +57,10 @@ export function PageHeader({
 
   if (isCompact) {
     return (
-      <View style={[styles.container, styles.compactContainer, { paddingHorizontal: gutter }, style]}>
+      <View
+        style={[styles.container, styles.compactContainer, { paddingHorizontal: gutter }, style]}
+        testID="page-header-compact-row"
+      >
         <View style={styles.compactSide}>
           {onBack ? (
             <IconButton accessibilityLabel={resolvedBackAccessibilityLabel} onPress={onBack}>
@@ -146,7 +149,7 @@ const styleSheet = createThemedStyles((theme) => ({
   container: { width: "100%" },
   compactActions: { alignItems: "flex-end" },
   compactContainer: {
-    alignItems: "center",
+    alignItems: "flex-start",
     alignSelf: "center",
     flexDirection: "row",
     maxWidth: theme.sizes.contentMaxWidth,

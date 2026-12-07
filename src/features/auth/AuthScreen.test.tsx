@@ -27,6 +27,18 @@ describe("AuthScreen", () => {
     expect(mockBack).toHaveBeenCalledTimes(1);
   });
 
+  it("can place the title and subtitle beside the back button", async () => {
+    await render(
+      <AuthScreen compactHeader subtitle="Continue your journey." title="Sign in">
+        <Text>Authentication form</Text>
+      </AuthScreen>,
+    );
+
+    expect(screen.getByTestId("page-header-compact-row")).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Sign in" })).toBeTruthy();
+    expect(screen.getByText("Continue your journey.")).toBeTruthy();
+  });
+
   it("renders text inputs and both message tones", async () => {
     const rendered = await render(
       <>

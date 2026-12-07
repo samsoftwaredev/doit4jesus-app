@@ -132,7 +132,7 @@ export function BackgroundMusicSideDrawerHandle() {
         >
           <Feather
             accessible={false}
-            color={theme.rosary.colors.immersiveGold}
+            color={theme.rosary.colors.goldBright}
             name="music"
             size={22}
             testID="background-music-handle-icon"
@@ -193,7 +193,7 @@ export function BackgroundMusicSideDrawerHandle() {
                   >
                     <Feather
                       accessible={false}
-                      color={theme.rosary.colors.immersiveGold}
+                      color={theme.rosary.colors.goldBright}
                       name={isPlaying ? "pause" : "play"}
                       size={theme.sizes.iconMedium}
                     />
@@ -206,7 +206,7 @@ export function BackgroundMusicSideDrawerHandle() {
                   >
                     <Feather
                       accessible={false}
-                      color={theme.rosary.colors.immersiveGold}
+                      color={theme.rosary.colors.goldBright}
                       name="skip-forward"
                       size={theme.sizes.iconMedium}
                     />
@@ -235,7 +235,6 @@ const styleSheet = createThemedStyles((theme) => ({
     position: "absolute",
     right: 0,
     zIndex: theme.zIndex.drawer,
-    ...theme.shadows.medium,
   },
   host: {
     bottom: 0,
@@ -259,6 +258,8 @@ const styleSheet = createThemedStyles((theme) => ({
     height: theme.sizes.touchTarget,
     justifyContent: "center",
     width: HANDLE_WIDTH,
+    // Shadows sit on the visible surfaces; on the taller drawer wrapper they outline an empty box.
+    ...theme.shadows.medium,
   },
   panel: {
     alignItems: "center",
@@ -272,6 +273,7 @@ const styleSheet = createThemedStyles((theme) => ({
     overflow: "hidden",
     paddingHorizontal: theme.spacing[2.5],
     paddingVertical: theme.spacing[2],
+    ...theme.shadows.medium,
   },
   trackRow: {
     alignItems: "center",
@@ -302,7 +304,7 @@ const styleSheet = createThemedStyles((theme) => ({
     overflow: "hidden",
   },
   title: {
-    color: theme.rosary.colors.immersiveGold,
+    color: theme.rosary.colors.goldBright,
     fontFamily: theme.fontFamilies.devotional,
     fontSize: theme.fontSizes.sm,
     lineHeight: theme.lineHeights.sm,

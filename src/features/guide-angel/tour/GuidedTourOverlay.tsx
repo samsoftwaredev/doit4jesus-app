@@ -1,9 +1,9 @@
+import Feather from "@expo/vector-icons/Feather";
 import { useRouter, type Href } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import { useTranslation } from "react-i18next";
 import Animated, {
-  Easing,
   cancelAnimation,
   useAnimatedStyle,
   useReducedMotion,
@@ -14,21 +14,21 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { getTabBarGeometry, type Rect } from "@/components/navigation/tab-geometry";
+import { IconButton } from "@/components/IconButton";
 import { Button } from "@/components/ui";
+import { useAppTheme } from "@/theme/AppThemeProvider";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 
 import { GuideAngel } from "../GuideAngel";
 import { useTourInternals } from "./TourContext";
-import { computeDimRects, inflateRect, placeGuide, TOUR_GUTTER, type Size } from "./tour-geometry";
+import { computeDimRects, inflateRect, TOUR_GUTTER, type Size } from "./tour-geometry";
 import { TOUR_STEPS } from "./tour-steps";
 
 const SPOTLIGHT_PADDING = 6;
 const RING_PADDING = 4;
 const GUIDE_MAX_WIDTH = 360;
 const ANGEL_SIZE = 112;
-const FLIGHT_MS = 650;
 const REMEASURE_MS = 450;
-const FALLBACK_GUIDE_HEIGHT = 300;
 
 /** Hosts the guided tour above the tab navigator; renders nothing while the tour is closed. */
 export function GuidedTourOverlay() {
@@ -37,11 +37,12 @@ export function GuidedTourOverlay() {
   return <ActiveTour stepIndex={stepIndex} />;
 }
 
-/** One running tour: opens each tab, spotlights its main section, rings the tab, and flies Gabi beside it. */
+/** One running tour: opens each tab, spotlights its main section, and rings the tab, with Gabi docked at the bottom. */
 function ActiveTour({ stepIndex }: { stepIndex: number }) {
-  const { finish, measureTarget, next, tabBarSpec } = useTourInternals();
+  const { finish, measureTarget, next, previous, tabBarSpec } = useTourInternals();
   const styles = useThemedStyles(styleSheet);
-  const { t } = useTranslation();
+  const { i18n, t } = useTranslation();
+  const { textScale, theme } = useAppTheme();
   const router = useRouter();
   const routerRef = useRef(router);
   routerRef.current = router;
@@ -53,18 +54,12 @@ function ActiveTour({ stepIndex }: { stepIndex: number }) {
   const [screen, setScreen] = useState<Size>({ height: 0, width: 0 });
   const [origin, setOrigin] = useState({ x: 0, y: 0 });
   const [windowSpotlight, setWindowSpotlight] = useState<Rect | null>(null);
-  const [guideSize, setGuideSize] = useState<Size | null>(null);
-  const [isPlaced, setIsPlaced] = useState(false);
+  const [messageSize, setMessageSize] = useState({ height: 0, key: "" });
 
   const handleRootLayout = useCallback((event: LayoutChangeEvent) => {
     const { height, width } = event.nativeEvent.layout;
     setScreen({ height, width });
     rootRef.current?.measureInWindow?.((x, y) => setOrigin({ x, y }));
-  }, []);
-
-  const handleGuideLayout = useCallback((event: LayoutChangeEvent) => {
-    const { height, width } = event.nativeEvent.layout;
-    setGuideSize((current) => (current?.height === height && current.width === width ? current : { height, width }));
   }, []);
 
   useEffect(
@@ -115,43 +110,22 @@ function ActiveTour({ stepIndex }: { stepIndex: number }) {
     return computeDimRects(screen, holes);
   }, [screen, showsTab, spotlight, tabBar]);
 
-  const isRail = Boolean(showsTab && tabBarSpec?.isDesktop);
+  // The card is anchored to the bottom, above the tab bar, so it stays in the same place on every step.
+  const isRail = Boolean(tabBarSpec?.isDesktop);
   const leftLimit = isRail && tabBar ? tabBar.bar.width : 0;
   const guideWidth = Math.max(Math.min(screen.width - leftLimit - TOUR_GUTTER * 2, GUIDE_MAX_WIDTH), 0);
-  const bottomLimit = showsTab && tabBar && !isRail ? tabBar.bar.y : screen.height;
-  const placement = useMemo(
-    () =>
-      placeGuide({
-        bottomLimit,
-        guide: { height: guideSize?.height ?? FALLBACK_GUIDE_HEIGHT, width: guideWidth },
-        leftLimit,
-        screen,
-        spotlight,
-      }),
-    [bottomLimit, guideSize?.height, guideWidth, leftLimit, screen, spotlight],
-  );
+  const guideLeft = leftLimit + Math.max((screen.width - leftLimit - guideWidth) / 2, 0);
+  const guideBottom = tabBar && !isRail ? screen.height - tabBar.bar.y + TOUR_GUTTER / 2 : TOUR_GUTTER;
 
-  // Gabi flies to each new spot; with reduced motion he simply appears there.
-  const guideX = useSharedValue(0);
-  const guideY = useSharedValue(0);
-  useEffect(
-    function flyToPlacement() {
-      if (screen.width === 0) return;
-      if (reduceMotion || !isPlaced) {
-        guideX.value = placement.x;
-        guideY.value = placement.y;
-        setIsPlaced(true);
-        return;
-      }
-      const flight = { duration: FLIGHT_MS, easing: Easing.out(Easing.cubic) };
-      guideX.value = withTiming(placement.x, flight);
-      guideY.value = withTiming(placement.y, flight);
-    },
-    [guideX, guideY, isPlaced, placement.x, placement.y, reduceMotion, screen.width],
-  );
-  const guideStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: guideX.value }, { translateY: guideY.value }],
-  }));
+  // The message area is as tall as the longest message, so the card never grows or shrinks between steps.
+  const messageKey = `${guideWidth}-${i18n.language}-${textScale}`;
+  const handleMessageLayout = (event: LayoutChangeEvent) => {
+    const { height } = event.nativeEvent.layout;
+    setMessageSize((current) => {
+      if (current.key !== messageKey) return { height, key: messageKey };
+      return height > current.height ? { height, key: messageKey } : current;
+    });
+  };
 
   const pulse = useSharedValue(1);
   useEffect(
@@ -212,22 +186,52 @@ function ActiveTour({ stepIndex }: { stepIndex: number }) {
         />
       ) : null}
 
-      <Animated.View
-        onLayout={handleGuideLayout}
+      <View
         pointerEvents="box-none"
-        style={[styles.guide, { opacity: isPlaced ? 1 : 0, width: guideWidth }, guideStyle]}
+        style={[
+          styles.guide,
+          { bottom: guideBottom, left: guideLeft, opacity: screen.width > 0 ? 1 : 0, width: guideWidth },
+        ]}
         testID="guided-tour-guide"
       >
         <View style={styles.angel}>
           <GuideAngel pose={step.pose} size={ANGEL_SIZE} />
         </View>
         <View style={styles.bubble}>
-          <Text accessibilityRole="header" style={styles.title}>
-            {title}
-          </Text>
-          <Text accessibilityLiveRegion="polite" style={styles.message}>
-            {t(`guide.tour.${step.key}.message`)}
-          </Text>
+          <View style={styles.titleRow}>
+            <Text accessibilityRole="header" style={styles.title}>
+              {title}
+            </Text>
+            {/* The placeholder keeps the title row the same height on the last step, which has no close button. */}
+            {isLast ? (
+              <View style={styles.closeSpace} />
+            ) : (
+              <IconButton accessibilityLabel={t("guide.skip")} onPress={finish} style={styles.close}>
+                <Feather accessible={false} color={theme.colors.icon.primary} name="x" size={theme.sizes.iconMedium} />
+              </IconButton>
+            )}
+          </View>
+          <View style={{ minHeight: messageSize.key === messageKey ? messageSize.height : undefined }}>
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              pointerEvents="none"
+              style={styles.messageSizer}
+            >
+              {TOUR_STEPS.map((tourStep) => (
+                <Text
+                  key={`${messageKey}-${tourStep.key}`}
+                  onLayout={handleMessageLayout}
+                  style={[styles.message, styles.messageSample]}
+                >
+                  {t(`guide.tour.${tourStep.key}.message`)}
+                </Text>
+              ))}
+            </View>
+            <Text accessibilityLiveRegion="polite" style={styles.message}>
+              {t(`guide.tour.${step.key}.message`)}
+            </Text>
+          </View>
           <View
             accessibilityLabel={t("common.stepProgress", { step: stepIndex + 1, total: TOUR_STEPS.length })}
             accessible
@@ -237,21 +241,27 @@ function ActiveTour({ stepIndex }: { stepIndex: number }) {
               <View key={tourStep.key} style={[styles.dot, index === stepIndex && styles.dotActive]} />
             ))}
           </View>
-          <Button fullWidth onPress={isLast ? finish : next}>
-            {isLast ? t("guide.done") : t("guide.next")}
-          </Button>
-          {isLast ? null : (
-            <Pressable accessibilityRole="button" hitSlop={8} onPress={finish} style={styles.skip}>
-              <Text style={styles.skipText}>{t("guide.skip")}</Text>
-            </Pressable>
-          )}
+          <View style={styles.actions}>
+            <View style={styles.action}>
+              <Button disabled={stepIndex === 0} fullWidth onPress={previous} variant="outline">
+                {t("guide.previous")}
+              </Button>
+            </View>
+            <View style={styles.action}>
+              <Button fullWidth onPress={isLast ? finish : next}>
+                {isLast ? t("guide.done") : t("guide.next")}
+              </Button>
+            </View>
+          </View>
         </View>
-      </Animated.View>
+      </View>
     </View>
   );
 }
 
 const styleSheet = createThemedStyles((theme) => ({
+  action: { flex: 1 },
+  actions: { flexDirection: "row", gap: theme.spacing[2] },
   angel: { alignSelf: "flex-start", marginBottom: -theme.spacing[5], zIndex: 2 },
   bubble: {
     backgroundColor: theme.colors.surface.primary,
@@ -261,25 +271,29 @@ const styleSheet = createThemedStyles((theme) => ({
     gap: theme.spacing[2],
     padding: theme.spacing[4],
   },
+  // Clears the floating music handle, which overlaps the right edge of the card on small phones.
+  close: { marginRight: theme.spacing[3] },
+  closeSpace: { height: theme.sizes.touchTarget },
   dim: { backgroundColor: theme.colors.background.overlay, position: "absolute" },
   dot: { backgroundColor: theme.colors.border.default, borderRadius: theme.radii.pill, height: 8, width: 8 },
   dotActive: { backgroundColor: theme.rosary.colors.goldBright, transform: [{ scale: 1.25 }] },
   dots: { flexDirection: "row", gap: theme.spacing[2], justifyContent: "center" },
-  guide: { left: 0, position: "absolute", top: 0 },
+  guide: { position: "absolute" },
   message: { ...theme.typography.body, color: theme.colors.text.secondary },
+  messageSample: { left: 0, position: "absolute", right: 0, top: 0 },
+  messageSizer: { left: 0, opacity: 0, position: "absolute", right: 0, top: 0 },
   ring: {
     borderColor: theme.rosary.colors.goldBright,
     borderRadius: theme.radii.xl,
     borderWidth: 3,
     position: "absolute",
   },
-  skip: { alignItems: "center", justifyContent: "center", minHeight: theme.sizes.touchTarget },
-  skipText: { ...theme.typography.label, color: theme.colors.text.muted },
   spotlight: {
     borderColor: theme.rosary.colors.goldBright,
     borderRadius: theme.radii.xl,
     borderWidth: 2,
     position: "absolute",
   },
-  title: { ...theme.typography.heading3, color: theme.colors.text.primary },
+  title: { ...theme.typography.heading3, color: theme.colors.text.primary, flex: 1 },
+  titleRow: { alignItems: "center", flexDirection: "row", gap: theme.spacing[2] },
 }));

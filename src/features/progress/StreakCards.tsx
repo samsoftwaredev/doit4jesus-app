@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next";
 
 import { useAppLanguage } from "@/localization";
 import { Skeleton } from "@/components/ui";
+import { useAppTheme } from "@/theme/AppThemeProvider";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
-import { theme } from "@/theme/tokens";
 
 import { ProgressStatCard } from "./ProgressStatCard";
 
@@ -26,6 +26,7 @@ export function StreakCards(props: StreakCardsProps) {
   const { t } = useTranslation();
   const { locale } = useAppLanguage();
   const styles = useThemedStyles(styleSheet);
+  const { theme } = useAppTheme();
   const cardStyle = styles.rowCard;
 
   return (

@@ -84,6 +84,9 @@ describe("PageHeader", () => {
     expect(onBack).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("header", { name: "Friend Requests" })).toBeTruthy();
     expect(screen.getByText("Review your requests.")).toBeTruthy();
+    expect(screen.getByTestId("page-header-compact-row").props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ alignItems: "flex-start" })]),
+    );
   });
 
   it("stacks hero copy and actions when large text needs more room", async () => {

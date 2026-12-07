@@ -4,8 +4,8 @@ import type { StyleProp, ViewStyle } from "react-native";
 import { Text, View } from "react-native";
 
 import { Card } from "@/components/ui";
+import { useAppTheme } from "@/theme/AppThemeProvider";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
-import { theme } from "@/theme/tokens";
 
 export type ProgressStatCardProps = {
   icon: ReactNode;
@@ -18,6 +18,7 @@ export type ProgressStatCardProps = {
 /** Renders this feature with colors from the currently resolved app appearance. */
 export function ProgressStatCard({ icon, label, suffix, value, style }: ProgressStatCardProps) {
   const styles = useThemedStyles(styleSheet);
+  const { theme } = useAppTheme();
   const accessibilityLabel = `${label}, ${value}${suffix ? ` ${suffix}` : ""}`;
 
   return (

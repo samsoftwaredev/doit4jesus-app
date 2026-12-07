@@ -34,7 +34,7 @@ export default function ResetPasswordScreen() {
   };
 
   return (
-    <AuthScreen title={t("auth.chooseNewPassword")} subtitle={t("auth.verifiedDescription")}>
+    <AuthScreen compactHeader title={t("auth.chooseNewPassword")} subtitle={t("auth.verifiedDescription")}>
       <AuthTextInput
         accessibilityLabel={t("auth.newPassword")}
         autoCapitalize="none"
