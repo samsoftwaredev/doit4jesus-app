@@ -104,17 +104,21 @@ export type ChurchMapMarker = {
   name: string;
 };
 
+export type ChurchMapPoint = { latitude: number; longitude: number };
+
 export type ChurchMapProps = {
-  center: { latitude: number; longitude: number };
+  center: ChurchMapPoint;
   dom?: import("expo/dom").DOMProps;
   markers: ChurchMapMarker[];
   onSelectChurch: (churchId: string) => Promise<void>;
   selectedChurchId?: string | null;
   /** Highlights several churches at once (onboarding lets people follow up to three). */
   selectedChurchIds?: readonly string[];
-  /** Draws a "you are here" dot and keeps it inside the visible area. */
-  userLocation?: { latitude: number; longitude: number } | null;
-  /** Localized text for the user dot; defaults to English. */
+  /** Draws a pin at the user's approximate location and keeps it inside the visible area. */
+  userLocation?: ChurchMapPoint | null;
+  /** Makes the pin draggable and receives its new approximate position. Async for the DOM bridge. */
+  onMoveUserLocation?: (location: ChurchMapPoint) => Promise<void>;
+  /** Localized text for the user pin; defaults to English. */
   userLocationLabel?: string;
 };
 

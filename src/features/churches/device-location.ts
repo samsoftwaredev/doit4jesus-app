@@ -6,6 +6,7 @@ export type DeviceLocationResult =
 /**
  * Asks for foreground location once and reads one position. Works on iOS, Android and in browsers
  * (which need HTTPS or localhost). The position is only used to find nearby churches; it is never stored.
+ * Callers round it with `approximateCoordinates` before showing or sending it.
  */
 export async function getDeviceLocation(): Promise<DeviceLocationResult> {
   try {

@@ -74,6 +74,9 @@ describe("ScriptureReadingsCard", () => {
     expect(screen.getByTestId("scripture-readings-heading").props.style).toEqual(
       expect.objectContaining({ width: "100%" }),
     );
+    expect(screen.getByText("Today's Scripture Readings").parent?.props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ width: "100%" })]),
+    );
     expect(screen.getByTestId("scripture-readings-description").props.style).toEqual(
       expect.objectContaining({ width: "100%" }),
     );

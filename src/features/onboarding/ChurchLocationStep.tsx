@@ -13,13 +13,14 @@ import {
 import { ChurchDiscoveryGlobe } from "@/features/churches/components/ChurchDiscoveryGlobe";
 import { ChurchMap } from "@/features/churches/components/ChurchMap";
 import { ChurchSearchToolbar } from "@/features/churches/components/ChurchSearchToolbar";
-import type { ChurchSummary } from "@/features/churches/churches.types";
+import { approximateCoordinates } from "@/features/churches/churches.map";
+import type { ChurchMapPoint, ChurchSummary } from "@/features/churches/churches.types";
+import { getDeviceLocation } from "@/features/churches/device-location";
 import { logDevelopmentError } from "@/lib/development-logger";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 import { theme } from "@/theme/tokens";
 
 import { useOnboardingScroll } from "./onboarding-scroll";
-import { getDeviceLocation } from "./useDeviceLocation";
 
 export const MAX_ONBOARDING_CHURCHES = 3;
 const RADIUS_MILES = 25;
@@ -30,9 +31,8 @@ export type ChurchLocationStepProps = {
 };
 
 type Notice = "denied" | "unavailable" | "outOfArea" | "invalidZip" | "zipNotSupported" | "empty" | "error" | null;
-type Coordinates = { latitude: number; longitude: number };
 
-const US_CENTER: Coordinates = { latitude: 39.8283, longitude: -98.5795 };
+const US_CENTER: ChurchMapPoint = { latitude: 39.8283, longitude: -98.5795 };
 const PANEL_HEIGHT = 380;
 
 /** Last onboarding step: find churches by device location, or by ZIP / church name, and pick at least one. */
@@ -47,9 +47,12 @@ export function ChurchLocationStep({ onToggle, selected }: ChurchLocationStepPro
   const [results, setResults] = useState<ChurchSummary[]>([]);
   const [isBusy, setIsBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
-  const [userLocation, setUserLocation] = useState<Coordinates | null>(null);
-  const [areaCenter, setAreaCenter] = useState<Coordinates | null>(null);
+  const [userLocation, setUserLocation] = useState<ChurchMapPoint | null>(null);
+  const [areaCenter, setAreaCenter] = useState<ChurchMapPoint | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
+  // Only the newest search may update the step, so a quickly re-dropped pin never shows an older area.
+  const latestSearchRef = useRef(0);
+  const searchedZipRef = useRef<string | null>(null);
   const selectedIds = new Set(selected.map((church) => church.id));
   const onToggleRef = useRef(onToggle);
   useEffect(() => {
@@ -100,16 +103,18 @@ export function ChurchLocationStep({ onToggle, selected }: ChurchLocationStepPro
     areaCenter ??
     (results[0] ? { latitude: results[0].latitude, longitude: results[0].longitude } : US_CENTER);
 
-  async function runSearch(term: string, fromLocation = false): Promise<void> {
+  async function runSearch(term: string, pinRequestId?: number): Promise<void> {
     const value = term.trim();
     if (/^\d+$/.test(value) && !/^\d{5}$/.test(value)) {
       setNotice("invalidZip");
       return;
     }
     if (value.length < 2) return;
+    const fromPin = pinRequestId !== undefined;
+    const requestId = pinRequestId ?? ++latestSearchRef.current;
     setIsBusy(true);
     setNotice(null);
-    if (!fromLocation) setUserLocation(null);
+    if (!fromPin) setUserLocation(null);
     try {
       const isZip = /^\d{5}$/.test(value);
       // Resolving the ZIP first centers the map on the searched area, even when it has no churches.
@@ -119,38 +124,59 @@ export function ChurchLocationStep({ onToggle, selected }: ChurchLocationStepPro
         ...(isZip ? { postalCode: value, radiusMiles: RADIUS_MILES } : { q: value }),
         limit: 20,
       });
+      if (requestId !== latestSearchRef.current) return;
+      searchedZipRef.current = isZip ? value : null;
+      // A typed ZIP drops the pin on that area; the user can then drag it from there.
+      if (area && !fromPin) setUserLocation(approximateCoordinates(area));
       setAreaCenter(area ? { latitude: area.latitude, longitude: area.longitude } : null);
       setResults(page.data);
       setHasSearched(true);
       if (page.data.length === 0) setNotice("empty");
     } catch (error) {
+      if (requestId !== latestSearchRef.current) return;
       logDevelopmentError("searching churches during onboarding", error);
       setNotice(error instanceof ChurchApiError && error.status === 404 ? "zipNotSupported" : "error");
     } finally {
+      if (requestId === latestSearchRef.current) setIsBusy(false);
+    }
+  }
+
+  /** Places the pin and shows the churches around the closest supported ZIP. */
+  async function moveUserPin(location: ChurchMapPoint): Promise<void> {
+    const requestId = ++latestSearchRef.current;
+    const position = approximateCoordinates(location);
+    setUserLocation(position);
+    setIsBusy(true);
+    setNotice(null);
+    try {
+      const nearest = await getNearestPostalCode(position.latitude, position.longitude);
+      if (requestId !== latestSearchRef.current) return;
+      setQuery(nearest.postalCode);
+      if (searchedZipRef.current === nearest.postalCode) {
+        setIsBusy(false);
+        return;
+      }
+      await runSearch(nearest.postalCode, requestId);
+    } catch (error) {
+      if (requestId !== latestSearchRef.current) return;
+      logDevelopmentError("finding the nearest postal code during onboarding", error);
+      setNotice(error instanceof ChurchApiError && error.status === 404 ? "outOfArea" : "unavailable");
       setIsBusy(false);
     }
   }
 
   async function findByLocation(): Promise<void> {
+    const requestId = ++latestSearchRef.current;
     setIsBusy(true);
     setNotice(null);
     const location = await getDeviceLocation();
+    if (requestId !== latestSearchRef.current) return;
     if (location.status !== "ok") {
       setIsBusy(false);
       setNotice(location.status);
       return;
     }
-    const position = { latitude: location.latitude, longitude: location.longitude };
-    setUserLocation(position);
-    try {
-      const nearest = await getNearestPostalCode(position.latitude, position.longitude);
-      setQuery(nearest.postalCode);
-      await runSearch(nearest.postalCode, true);
-    } catch (error) {
-      logDevelopmentError("finding the nearest postal code during onboarding", error);
-      setNotice(error instanceof ChurchApiError && error.status === 404 ? "outOfArea" : "unavailable");
-      setIsBusy(false);
-    }
+    await moveUserPin(location);
   }
 
   const locationNotice = notice === "denied" || notice === "unavailable" || notice === "outOfArea" ? notice : null;
@@ -182,10 +208,11 @@ export function ChurchLocationStep({ onToggle, selected }: ChurchLocationStepPro
               center={mapCenter}
               dom={{ scrollEnabled: false, style: { height: PANEL_HEIGHT } }}
               markers={markers}
+              onMoveUserLocation={moveUserPin}
               onSelectChurch={selectFromMap}
               selectedChurchIds={selectedMapIds}
               userLocation={userLocation}
-              userLocationLabel={t("onboarding.church.youAreHere")}
+              userLocationLabel={t("churches.pin.label")}
             />
           ) : (
             <ChurchDiscoveryGlobe />
@@ -210,6 +237,7 @@ export function ChurchLocationStep({ onToggle, selected }: ChurchLocationStepPro
       </View>
 
       {showMap ? <Text style={styles.helper}>{t("onboarding.church.mapHint")}</Text> : null}
+      {userLocation ? <Text style={styles.helper}>{t("churches.pin.hint")}</Text> : null}
 
       {selected.length > 0 ? (
         <View collapsable={false} ref={yourChurchesRef} style={styles.stack}>

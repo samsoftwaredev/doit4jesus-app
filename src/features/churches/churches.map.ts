@@ -1,4 +1,9 @@
-import type { ChurchMapMarker } from "./churches.types";
+import type { ChurchMapMarker, ChurchMapPoint } from "./churches.types";
+
+/** Rounds a position to three decimals (about 100 m). Coarser rounding makes a short drag snap back. */
+export function approximateCoordinates({ latitude, longitude }: ChurchMapPoint): ChurchMapPoint {
+  return { latitude: Math.round(latitude * 1000) / 1000, longitude: Math.round(longitude * 1000) / 1000 };
+}
 
 /** Produces the marker's visible tooltip and screen-reader label. */
 export function createChurchMarkerLabel(marker: ChurchMapMarker): string {

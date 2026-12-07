@@ -1,4 +1,4 @@
-import { getDeviceLocation } from "./useDeviceLocation";
+import { getDeviceLocation } from "./device-location";
 
 const mockRequest = jest.fn();
 const mockPosition = jest.fn();

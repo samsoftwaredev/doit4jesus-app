@@ -167,6 +167,10 @@ export const resources = {
           globeLabel: "Church discovery globe",
           globePrompt: "Search by U.S. ZIP, church name, or address to explore churches.",
         },
+        pin: {
+          label: "Your approximate location",
+          hint: "Drag the pin to search another area.",
+        },
         results: {
           title: "Nearby churches",
           showMap: "Show church map",
@@ -1553,7 +1557,6 @@ export const resources = {
           finish: "Finish",
           limit: "You can follow up to {{count}} churches. Remove one to add another.",
           followError: "We couldn’t save your churches. Please try again.",
-          youAreHere: "You are here",
           mapHint: "Tap a church on the map or in the list to select it.",
           nearby: "Churches near you",
           distance: "{{miles}} mi away",
@@ -1801,6 +1804,10 @@ export const resources = {
           resolved: "Buscando cerca de {{city}}, {{region}}",
           globeLabel: "Globo para buscar iglesias",
           globePrompt: "Busca por código postal de EE. UU., iglesia o dirección para explorar iglesias.",
+        },
+        pin: {
+          label: "Tu ubicación aproximada",
+          hint: "Arrastra el pin para buscar en otra zona.",
         },
         results: {
           title: "Iglesias cercanas",
@@ -3194,7 +3201,6 @@ export const resources = {
           finish: "Terminar",
           limit: "Puedes seguir hasta {{count}} iglesias. Quita una para añadir otra.",
           followError: "No pudimos guardar tus iglesias. Inténtalo de nuevo.",
-          youAreHere: "Estás aquí",
           mapHint: "Toca una iglesia en el mapa o en la lista para elegirla.",
           nearby: "Iglesias cerca de ti",
           distance: "a {{miles}} mi",

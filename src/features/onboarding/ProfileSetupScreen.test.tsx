@@ -61,7 +61,7 @@ jest.mock("@/features/churches/churches.api", () => ({
   searchChurches: (...args: unknown[]) => mockSearchChurches(...args),
 }));
 
-jest.mock("./useDeviceLocation", () => ({
+jest.mock("@/features/churches/device-location", () => ({
   getDeviceLocation: (...args: unknown[]) => mockGetLocation(...args),
 }));
 
@@ -84,8 +84,12 @@ jest.mock("@/features/churches/components/ChurchDiscoveryGlobe", () => {
 jest.mock("@/features/churches/components/ChurchMap", () => {
   const { Pressable, Text, View } = jest.requireActual("react-native");
   return {
-    ChurchMap: ({ markers, onSelectChurch, selectedChurchIds, userLocation }: any) => (
+    ChurchMap: ({ markers, onMoveUserLocation, onSelectChurch, selectedChurchIds, userLocation }: any) => (
       <View testID="mock-church-map">
+        <Pressable
+          onPress={() => void onMoveUserLocation({ latitude: 29.76321, longitude: -95.36327 })}
+          testID="drag-pin"
+        />
         {userLocation ? <Text>{`user ${userLocation.latitude},${userLocation.longitude}`}</Text> : null}
         {markers.map((marker: any) => (
           <Pressable key={marker.id} onPress={() => void onSelectChurch(marker.id)} testID={`map-marker-${marker.id}`}>
@@ -557,6 +561,25 @@ describe("required profile setup", () => {
     expect(mockSearchChurches).toHaveBeenCalledWith(expect.objectContaining({ postalCode: "78701" }));
     expect(screen.getByText("user 30.27,-97.74")).toBeTruthy();
     expect(screen.getByTestId("map-marker-church-1")).toBeTruthy();
+  });
+
+  it("searches around the pin after it is dragged to another area", async () => {
+    mockGetLocation.mockResolvedValue({ latitude: 30.27, longitude: -97.74, status: "ok" });
+    mockGetNearestPostalCode
+      .mockResolvedValueOnce({ postalCode: "78701" })
+      .mockResolvedValueOnce({ postalCode: "77002" });
+    mockSearchChurches.mockResolvedValue({
+      data: [stCharles],
+      meta: { hasMore: false, limit: 20, nextOffset: null, offset: 0 },
+    });
+    await openChurchStep();
+    await fireEvent.press(screen.getByRole("button", { name: "Use my location" }));
+
+    await fireEvent.press(await screen.findByTestId("drag-pin"));
+
+    expect(mockGetNearestPostalCode).toHaveBeenLastCalledWith(29.763, -95.363);
+    expect(mockSearchChurches).toHaveBeenLastCalledWith(expect.objectContaining({ postalCode: "77002" }));
+    expect(screen.getByText("user 29.763,-95.363")).toBeTruthy();
   });
 
   it("selects a church by tapping its map marker, which enables Finish", async () => {

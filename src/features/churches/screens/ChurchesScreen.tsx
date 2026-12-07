@@ -1,6 +1,6 @@
 import Feather from "@expo/vector-icons/Feather";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,8 +11,15 @@ import { logDevelopmentError } from "@/lib/development-logger";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 import { theme } from "@/theme/tokens";
 
-import { ChurchApiError, getChurchDetails, resolvePostalCode, searchChurches } from "../churches.api";
-import type { ChurchDetails, ChurchSummary, ResolvedPostalCode } from "../churches.types";
+import {
+  ChurchApiError,
+  getChurchDetails,
+  getNearestPostalCode,
+  resolvePostalCode,
+  searchChurches,
+} from "../churches.api";
+import { approximateCoordinates } from "../churches.map";
+import type { ChurchDetails, ChurchMapPoint, ChurchSummary, ResolvedPostalCode } from "../churches.types";
 import {
   ChurchDiscoveryGlobe,
   ChurchMap,
@@ -23,6 +30,7 @@ import {
   SelectedChurchesModal,
   useChurchReminderSetup,
 } from "../components";
+import { getDeviceLocation } from "../device-location";
 
 type ClassifiedChurchSearch =
   | { kind: "empty" }
@@ -82,6 +90,11 @@ export function ChurchesScreen() {
   const [bottomActionHeight, setBottomActionHeight] = useState(76);
   const [topOverlayHeight, setTopOverlayHeight] = useState(0);
   const [isListOpen, setIsListOpen] = useState(false);
+  const [userLocation, setUserLocation] = useState<ChurchMapPoint | null>(null);
+  const [locationNotice, setLocationNotice] = useState<"denied" | "unavailable" | "outOfArea" | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
+  // Only the newest search may update the screen, so a quickly re-dropped pin never shows an older area.
+  const latestSearchRef = useRef(0);
 
   /** Returns the localized user-facing message for known church API failures. */
   function translateApiError(error: unknown, fallbackKey: string): string {
@@ -96,7 +109,13 @@ export function ChurchesScreen() {
   function handleSearchTermChange(value: string): void {
     setSearchTerm(value);
     setSearchError(null);
+    setLocationNotice(null);
     setup.clearError();
+    latestSearchRef.current += 1;
+    setIsSearching(false);
+    setIsLoadingMore(false);
+    setIsLocating(false);
+    setUserLocation(null);
     if (!hasSearched && !resolvedPostalCode && results.length === 0) return;
     setResolvedPostalCode(null);
     setResults([]);
@@ -107,9 +126,12 @@ export function ChurchesScreen() {
     setSheetSnap("peek");
   }
 
-  /** Performs either ZIP discovery or backend-authoritative name/address search at the requested offset. */
-  async function runSearch(offset = 0): Promise<void> {
-    const classifiedSearch = classifyChurchSearchTerm(searchTerm);
+  /**
+   * Performs either ZIP discovery or backend-authoritative name/address search at the requested offset.
+   * `pinSearch` searches the ZIP under the pin and leaves the pin where the user put it.
+   */
+  async function runSearch(offset = 0, pinSearch?: { postalCode: string; requestId: number }): Promise<void> {
+    const classifiedSearch = classifyChurchSearchTerm(pinSearch?.postalCode ?? searchTerm);
     if (classifiedSearch.kind === "invalidPostalCode") {
       setSearchError(t("churches.search.invalidZip"));
       return;
@@ -120,12 +142,28 @@ export function ChurchesScreen() {
     }
     const isPostalSearch = classifiedSearch.kind === "postalCode";
     const loadingMore = offset > 0;
+    const requestId = pinSearch?.requestId ?? (loadingMore ? latestSearchRef.current : ++latestSearchRef.current);
     if (loadingMore) setIsLoadingMore(true);
     else setIsSearching(true);
     setSearchError(null);
+    if (!pinSearch && !loadingMore) {
+      setLocationNotice(null);
+      setIsLocating(false);
+      if (!isPostalSearch) setUserLocation(null);
+    }
     try {
-      if (isPostalSearch && (!resolvedPostalCode || resolvedPostalCode.postalCode !== classifiedSearch.value)) {
-        setResolvedPostalCode(await resolvePostalCode(classifiedSearch.value));
+      if (isPostalSearch) {
+        let area = resolvedPostalCode;
+        const isNewArea = area?.postalCode !== classifiedSearch.value;
+        if (!area || isNewArea) {
+          area = await resolvePostalCode(classifiedSearch.value);
+          if (requestId !== latestSearchRef.current) return;
+          setResolvedPostalCode(area);
+        }
+        // A typed ZIP drops the pin on that area; the user can then drag it from there.
+        if (!pinSearch && !loadingMore && (isNewArea || !userLocation)) {
+          setUserLocation(approximateCoordinates(area));
+        }
       }
       const page = await searchChurches({
         country: "US",
@@ -135,6 +173,7 @@ export function ChurchesScreen() {
         limit: SEARCH_PAGE_SIZE,
         offset,
       });
+      if (requestId !== latestSearchRef.current) return;
       setResults((current) => (loadingMore ? [...current, ...page.data] : page.data));
       setNextOffset(page.meta.nextOffset);
       setSelectedDetails(null);
@@ -144,12 +183,60 @@ export function ChurchesScreen() {
         setSheetSnap(isPostalSearch ? (page.data.length === 0 ? "middle" : "peek") : "expanded");
       }
     } catch (error) {
+      if (requestId !== latestSearchRef.current) return;
       logDevelopmentError("searching churches", error);
       setSearchError(translateApiError(error, "churches.errors.search"));
     } finally {
-      if (loadingMore) setIsLoadingMore(false);
-      else setIsSearching(false);
+      if (requestId === latestSearchRef.current) {
+        if (loadingMore) setIsLoadingMore(false);
+        else setIsSearching(false);
+      }
     }
+  }
+
+  /** Places the pin and shows the churches around the closest supported ZIP. */
+  async function moveUserPin(location: ChurchMapPoint): Promise<void> {
+    const requestId = ++latestSearchRef.current;
+    const position = approximateCoordinates(location);
+    setUserLocation(position);
+    setLocationNotice(null);
+    setSearchError(null);
+    setIsLocating(false);
+    setIsLoadingMore(false);
+    setIsSearching(true);
+    try {
+      const nearest = await getNearestPostalCode(position.latitude, position.longitude);
+      if (requestId !== latestSearchRef.current) return;
+      if (hasSearched && resolvedPostalCode?.postalCode === nearest.postalCode) {
+        setSearchTerm(nearest.postalCode);
+        setIsSearching(false);
+        return;
+      }
+      setSearchTerm(nearest.postalCode);
+      await runSearch(0, { postalCode: nearest.postalCode, requestId });
+    } catch (error) {
+      if (requestId !== latestSearchRef.current) return;
+      logDevelopmentError("finding the nearest postal code", error);
+      setLocationNotice(error instanceof ChurchApiError && error.status === 404 ? "outOfArea" : "unavailable");
+      setIsSearching(false);
+    }
+  }
+
+  /** Asks for the device position once, then treats it like a dropped pin. */
+  async function findByLocation(): Promise<void> {
+    const requestId = ++latestSearchRef.current;
+    setIsSearching(false);
+    setIsLoadingMore(false);
+    setIsLocating(true);
+    setLocationNotice(null);
+    const location = await getDeviceLocation();
+    if (requestId !== latestSearchRef.current) return;
+    setIsLocating(false);
+    if (location.status !== "ok") {
+      setLocationNotice(location.status);
+      return;
+    }
+    await moveUserPin(location);
   }
 
   /** Loads and selects a church from either the map marker or list row. */
@@ -182,7 +269,7 @@ export function ChurchesScreen() {
 
   /** Keeps the full map visible at peek and expands the sheet when list browsing is selected. */
   function changeDiscoveryView(nextView: ChurchDiscoveryView): void {
-    if (nextView === "map" && !resolvedPostalCode && results.length === 0) return;
+    if (nextView === "map" && !userLocation && !resolvedPostalCode && results.length === 0) return;
     setSelectedDetails(null);
     setView(nextView);
     setSheetSnap(nextView === "map" ? "peek" : "expanded");
@@ -194,11 +281,13 @@ export function ChurchesScreen() {
     setSheetSnap(view === "map" ? "middle" : "expanded");
   }
 
-  const mapCenter = resolvedPostalCode
-    ? { latitude: resolvedPostalCode.latitude, longitude: resolvedPostalCode.longitude }
-    : results[0]
-      ? { latitude: results[0].latitude, longitude: results[0].longitude }
-      : { latitude: 39.8283, longitude: -98.5795 };
+  const mapCenter = userLocation
+    ? userLocation
+    : resolvedPostalCode
+      ? { latitude: resolvedPostalCode.latitude, longitude: resolvedPostalCode.longitude }
+      : results[0]
+        ? { latitude: results[0].latitude, longitude: results[0].longitude }
+        : { latitude: 39.8283, longitude: -98.5795 };
   const mapMarkers = results.map((church) => ({
     address: formatChurchAddress(church),
     id: church.id,
@@ -206,8 +295,9 @@ export function ChurchesScreen() {
     longitude: church.longitude,
     name: church.name,
   }));
-  const canShowMap = resolvedPostalCode !== null || mapMarkers.length > 0;
-  const shouldShowMap = resolvedPostalCode !== null || (hasSearched && view === "map" && mapMarkers.length > 0);
+  const canShowMap = userLocation !== null || resolvedPostalCode !== null || mapMarkers.length > 0;
+  const shouldShowMap =
+    userLocation !== null || resolvedPostalCode !== null || (hasSearched && view === "map" && mapMarkers.length > 0);
   // The sheet must end below the header and search bar so its content is never hidden behind them.
   const resultsPanelHeight = Math.max(240, pageHeight - bottomActionHeight - topOverlayHeight);
 
@@ -224,8 +314,11 @@ export function ChurchesScreen() {
             center={mapCenter}
             dom={{ scrollEnabled: false, style: { height: pageHeight } }}
             markers={mapMarkers}
+            onMoveUserLocation={moveUserPin}
             onSelectChurch={selectChurch}
             selectedChurchId={selectedDetails?.id}
+            userLocation={userLocation}
+            userLocationLabel={t("churches.pin.label")}
           />
         ) : (
           <ChurchDiscoveryGlobe />
@@ -261,6 +354,22 @@ export function ChurchesScreen() {
             searchTerm={searchTerm}
             view={view}
           />
+          <View style={styles.locationRow}>
+            <Button
+              disabled={isLocating}
+              leftIcon={<Feather accessible={false} color={theme.colors.text.white} name="map-pin" size={16} />}
+              loading={isLocating}
+              onPress={() => void findByLocation()}
+              size="sm"
+            >
+              {t("onboarding.church.useLocation")}
+            </Button>
+          </View>
+          {locationNotice || userLocation ? (
+            <Text accessibilityLiveRegion="polite" style={styles.locationNote}>
+              {locationNotice ? t(`onboarding.church.notice.${locationNotice}`) : t("churches.pin.hint")}
+            </Text>
+          ) : null}
         </View>
       </View>
 
@@ -448,6 +557,17 @@ const styleSheet = createThemedStyles((theme) => ({
   formStack: { gap: theme.spacing[3] },
   headerSurface: { backgroundColor: theme.colors.surface.primary },
   label: { ...theme.typography.label, color: theme.colors.text.primary },
+  locationNote: {
+    ...theme.typography.bodySmall,
+    alignSelf: "center",
+    backgroundColor: theme.colors.surface.primary,
+    borderRadius: theme.radii.sm,
+    color: theme.colors.text.secondary,
+    paddingHorizontal: theme.spacing[3],
+    paddingVertical: theme.spacing[1],
+    textAlign: "center",
+  },
+  locationRow: { alignItems: "center" },
   liveText: { ...theme.typography.bodySmall, color: theme.colors.semantic.success, fontWeight: "700" },
   muted: { ...theme.typography.bodySmall, color: theme.colors.text.secondary },
   resultCopy: { flex: 1, gap: theme.spacing[1], minWidth: 0 },
@@ -462,7 +582,7 @@ const styleSheet = createThemedStyles((theme) => ({
     paddingVertical: theme.spacing[2],
   },
   safeArea: { backgroundColor: theme.colors.background.secondary, flex: 1, position: "relative" },
-  searchOverlay: { paddingBottom: theme.spacing[2], paddingHorizontal: theme.spacing[3] },
+  searchOverlay: { gap: theme.spacing[2], paddingBottom: theme.spacing[2], paddingHorizontal: theme.spacing[3] },
   statusText: { ...theme.typography.bodySmall, color: theme.colors.semantic.info },
   topOverlay: { left: 0, position: "absolute", right: 0, top: 0, zIndex: theme.zIndex.drawer },
 }));

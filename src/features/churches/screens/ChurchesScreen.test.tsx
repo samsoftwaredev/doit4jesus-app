@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Jest mocks load React Native components lazily. */
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 
 import { i18n } from "@/localization";
 
@@ -12,6 +12,8 @@ const mockSearchChurches = jest.fn();
 const mockGetChurchDetails = jest.fn();
 const mockToggleSelectedChurch = jest.fn();
 const mockClearError = jest.fn();
+const mockGetLocation = jest.fn();
+const mockGetNearestPostalCode = jest.fn();
 let mockSetup: Record<string, unknown>;
 
 jest.mock("expo-router", () => ({ useRouter: () => ({ back: mockBack, push: mockPush }) }));
@@ -20,10 +22,20 @@ jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ bottom: 24, left: 0, right: 0, top: 0 }),
 }));
 jest.mock("../churches.api", () => ({
-  ChurchApiError: class ChurchApiError extends Error {},
+  ChurchApiError: class ChurchApiError extends Error {
+    status: number;
+    constructor(message: string, status: number) {
+      super(message);
+      this.status = status;
+    }
+  },
   getChurchDetails: (...args: unknown[]) => mockGetChurchDetails(...args),
+  getNearestPostalCode: (...args: unknown[]) => mockGetNearestPostalCode(...args),
   resolvePostalCode: (...args: unknown[]) => mockResolvePostalCode(...args),
   searchChurches: (...args: unknown[]) => mockSearchChurches(...args),
+}));
+jest.mock("../device-location", () => ({
+  getDeviceLocation: (...args: unknown[]) => mockGetLocation(...args),
 }));
 jest.mock("../components", () => ({
   ChurchDiscoveryGlobe: () => {
@@ -36,14 +48,24 @@ jest.mock("../components", () => ({
   },
   ChurchMap: ({
     markers,
+    onMoveUserLocation,
     onSelectChurch,
+    userLocation,
   }: {
     markers: { id: string; name: string }[];
+    onMoveUserLocation: (point: { latitude: number; longitude: number }) => void;
     onSelectChurch: (id: string) => void;
+    userLocation: { latitude: number; longitude: number } | null;
   }) => {
     const { Pressable, Text, View } = require("react-native");
     return (
       <View accessibilityLabel="Church results map">
+        {userLocation ? <Text>{`pin ${userLocation.latitude},${userLocation.longitude}`}</Text> : null}
+        <Pressable
+          accessibilityLabel="Drag pin"
+          accessibilityRole="button"
+          onPress={() => void onMoveUserLocation({ latitude: 29.76321, longitude: -95.36327 })}
+        />
         {markers.map((marker) => (
           <Pressable
             accessibilityLabel={`Map marker ${marker.name}`}
@@ -351,5 +373,82 @@ describe("ChurchesScreen", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Review my churches to remove one" }));
     expect(screen.getByTestId("selected-churches-sheet")).toBeTruthy();
+  });
+
+  /** Runs a ZIP search so the map and its pin are on screen. */
+  async function searchZip(): Promise<void> {
+    await fireEvent.changeText(screen.getByLabelText("Search by ZIP, church name, or address"), "78701");
+    await fireEvent.press(screen.getByRole("button", { name: "Search churches" }));
+    await screen.findByLabelText("Church results map");
+  }
+
+  it("drops an approximate pin on a searched ZIP", async () => {
+    await render(<ChurchesScreen />);
+    await searchZip();
+    expect(screen.getByText("pin 30.267,-97.743")).toBeTruthy();
+    expect(screen.getByText("Drag the pin to search another area.")).toBeTruthy();
+  });
+
+  it("searches around the pin after it is moved, sending only an approximate position", async () => {
+    mockGetNearestPostalCode.mockResolvedValue({ postalCode: "77002" });
+    await render(<ChurchesScreen />);
+    await searchZip();
+    await fireEvent.press(screen.getByRole("button", { name: "Drag pin" }));
+
+    expect(mockGetNearestPostalCode).toHaveBeenCalledWith(29.763, -95.363);
+    await waitFor(() =>
+      expect(mockSearchChurches).toHaveBeenLastCalledWith(expect.objectContaining({ postalCode: "77002" })),
+    );
+    expect(screen.getByText("pin 29.763,-95.363")).toBeTruthy();
+    expect(screen.getByDisplayValue("77002")).toBeTruthy();
+  });
+
+  it("does not search again when the pin stays in the same ZIP", async () => {
+    mockGetNearestPostalCode.mockResolvedValue({ postalCode: "78701" });
+    await render(<ChurchesScreen />);
+    await searchZip();
+    await fireEvent.press(screen.getByRole("button", { name: "Drag pin" }));
+    expect(mockSearchChurches).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores an older pin lookup that finishes after a newer one", async () => {
+    let finishOlder: (value: { postalCode: string }) => void = () => undefined;
+    mockGetNearestPostalCode
+      .mockReturnValueOnce(new Promise((resolve) => (finishOlder = resolve)))
+      .mockResolvedValueOnce({ postalCode: "77002" });
+    await render(<ChurchesScreen />);
+    await searchZip();
+    await fireEvent.press(screen.getByRole("button", { name: "Drag pin" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Drag pin" }));
+    await waitFor(() => expect(screen.getByDisplayValue("77002")).toBeTruthy());
+
+    await act(async () => finishOlder({ postalCode: "10001" }));
+
+    expect(screen.getByDisplayValue("77002")).toBeTruthy();
+    expect(mockSearchChurches).not.toHaveBeenCalledWith(expect.objectContaining({ postalCode: "10001" }));
+  });
+
+  it("uses the device location to place the pin and search nearby", async () => {
+    mockGetLocation.mockResolvedValue({ latitude: 30.26721, longitude: -97.74312, status: "ok" });
+    mockGetNearestPostalCode.mockResolvedValue({ postalCode: "78701" });
+    await render(<ChurchesScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Use my location" }));
+
+    expect(await screen.findByText("pin 30.267,-97.743")).toBeTruthy();
+    expect(mockGetNearestPostalCode).toHaveBeenCalledWith(30.267, -97.743);
+    expect(mockSearchChurches).toHaveBeenCalledWith(expect.objectContaining({ postalCode: "78701" }));
+  });
+
+  it("explains denied location access and an unsupported area", async () => {
+    mockGetLocation.mockResolvedValueOnce({ status: "denied" });
+    await render(<ChurchesScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Use my location" }));
+    expect(await screen.findByText(/Location access is off/)).toBeTruthy();
+
+    const { ChurchApiError } = jest.requireMock("../churches.api");
+    mockGetLocation.mockResolvedValueOnce({ latitude: 0, longitude: 0, status: "ok" });
+    mockGetNearestPostalCode.mockRejectedValue(new ChurchApiError("none", 404));
+    await fireEvent.press(screen.getByRole("button", { name: "Use my location" }));
+    expect(await screen.findByText(/couldn’t find a supported area/)).toBeTruthy();
   });
 });

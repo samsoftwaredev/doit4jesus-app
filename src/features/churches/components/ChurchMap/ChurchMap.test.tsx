@@ -1,4 +1,4 @@
-import { createChurchMarkerLabel, getChurchMapBounds } from "../../churches.map";
+import { approximateCoordinates, createChurchMarkerLabel, getChurchMapBounds } from "../../churches.map";
 
 const markers = [
   { address: "203 E 10th St, Austin", id: "church-1", latitude: 30.27, longitude: -97.74, name: "St. Mary" },
@@ -37,6 +37,13 @@ describe("ChurchMap", () => {
     expect(source).toContain('class="church-map-marker-building"');
     expect(source).toContain("<svg");
     expect(source).not.toContain(">✝</span>");
+  });
+
+  it("rounds a pin position to roughly one hundred meters", () => {
+    expect(approximateCoordinates({ latitude: 30.26721, longitude: -97.74312 })).toEqual({
+      latitude: 30.267,
+      longitude: -97.743,
+    });
   });
 
   it("includes the user position when fitting the map bounds", () => {

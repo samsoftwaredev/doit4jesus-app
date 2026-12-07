@@ -28,6 +28,6 @@ export function CardHeading({ icon, style, title }: CardHeadingProps) {
 }
 
 const styleSheet = createThemedStyles((theme) => ({
-  row: { alignItems: "center", flexDirection: "row", gap: theme.spacing[2], minWidth: 0 },
+  row: { alignItems: "center", flexDirection: "row", gap: theme.spacing[2], minWidth: 0, width: "100%" },
   title: { ...cardTitleStyle(theme), flexShrink: 1 },
 }));
