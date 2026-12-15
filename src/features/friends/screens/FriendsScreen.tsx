@@ -10,6 +10,7 @@ import { AtmosphericSafeAreaView } from "@/components/atmospheric-safe-area-view
 import { Button } from "@/components/ui";
 import { useTourTarget } from "@/features/guide-angel/tour/TourContext";
 import { usePublicPrayerIntentions } from "@/features/dashboard/hooks";
+import { CommunityEventsSection } from "@/features/events/components/CommunityEventsSection";
 import { PrayersByOthers } from "@/features/prayer/components";
 import { FriendsList, FriendsState, PendingRequestsCard, RosaryLeaderboardCard } from "@/features/friends/components";
 import { useFriendRequests, useFriends, useRosaryLeaderboard } from "@/features/friends/friends.hooks";
@@ -113,6 +114,7 @@ function FriendsScreenContent({ initialData }: { initialData?: ScreenDataRespons
         ]}
         showsVerticalScrollIndicator={false}
       >
+        <CommunityEventsSection />
         <View {...tourTarget} testID="community-leaderboard-section">
           {leaderboard.isLoading ? (
             <FriendsState

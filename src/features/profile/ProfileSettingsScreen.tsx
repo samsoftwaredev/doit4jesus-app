@@ -45,6 +45,7 @@ import { ProfileToast } from "./components/ProfileToast";
 import { SaintAvatarSelector } from "./components/SaintAvatarSelector";
 import { SettingsRow } from "./components/SettingsRow";
 import { SettingsSection } from "./components/SettingsSection";
+import { ZipCodeDialog } from "./components/ZipCodeDialog";
 
 const countryNames: Record<string, string> = {
   US: "USA",
@@ -81,6 +82,7 @@ export function ProfileSettingsScreen() {
   const [nameEditorVisible, setNameEditorVisible] = useState(false);
   const [genderSelectorVisible, setGenderSelectorVisible] = useState(false);
   const [saintSelectorVisible, setSaintSelectorVisible] = useState(false);
+  const [zipDialogVisible, setZipDialogVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState<string>();
 
   const loadProfile = useCallback(async () => {
@@ -269,7 +271,14 @@ export function ProfileSettingsScreen() {
                 onPress={() => setGenderSelectorVisible(true)}
                 value={profile.gender === "male" ? t("profile.male") : t("profile.female")}
               />
-              <SettingsRow icon="map-pin" isLast label={t("profile.country")} value={location} />
+              <SettingsRow icon="map-pin" label={t("profile.country")} value={location} />
+              <SettingsRow
+                icon="navigation"
+                isLast
+                label={t("profile.zipCode.label")}
+                onPress={() => setZipDialogVisible(true)}
+                value={profile.postalCode ?? t("profile.notSet")}
+              />
             </SettingsSection>
           </>
         ) : null}
@@ -376,6 +385,13 @@ export function ProfileSettingsScreen() {
             }}
             selectedGender={profile.gender ?? "male"}
             visible={genderSelectorVisible}
+          />
+          <ZipCodeDialog
+            isSaving={isUpdating}
+            onDismiss={() => setZipDialogVisible(false)}
+            onSave={(postalCode) => updateProfile({ postalCode }, t("profile.success.zipCode"))}
+            value={profile.postalCode}
+            visible={zipDialogVisible}
           />
           <SaintAvatarSelector
             onDismiss={() => setSaintSelectorVisible(false)}

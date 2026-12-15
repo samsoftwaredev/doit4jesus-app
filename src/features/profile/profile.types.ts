@@ -26,6 +26,8 @@ export interface CurrentUserProfile {
   gender: Gender | null;
   leaderboardVisibility: string;
   legalAcceptance: LegalAcceptanceStatus;
+  /** Saved home ZIP, used to find Catholic events nearby. */
+  postalCode: string | null;
   preferredLanguage: string;
   profileSetup: ProfileSetup;
   prayerMapVisibility: string;
@@ -41,6 +43,7 @@ export type UpdateCurrentUserProfile = Partial<{
   countryCode: string;
   displayName: string;
   gender: Gender;
+  postalCode: string | null;
   preferredLanguage: "en" | "es";
   saintAvatarId: string | null;
   username: string;

@@ -16,6 +16,7 @@ import { ChurchSearchToolbar } from "@/features/churches/components/ChurchSearch
 import { approximateCoordinates } from "@/features/churches/churches.map";
 import type { ChurchMapPoint, ChurchSummary } from "@/features/churches/churches.types";
 import { getDeviceLocation } from "@/features/churches/device-location";
+import { updateCurrentUserProfile } from "@/features/profile/profile.api";
 import { logDevelopmentError } from "@/lib/development-logger";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 import { theme } from "@/theme/tokens";
@@ -126,6 +127,12 @@ export function ChurchLocationStep({ onToggle, selected }: ChurchLocationStepPro
       });
       if (requestId !== latestSearchRef.current) return;
       searchedZipRef.current = isZip ? value : null;
+      // Remember the home ZIP for nearby events. Following churches never depends on this.
+      if (isZip) {
+        void updateCurrentUserProfile({ postalCode: value }).catch((error) =>
+          logDevelopmentError("saving the ZIP code during onboarding", error),
+        );
+      }
       // A typed ZIP drops the pin on that area; the user can then drag it from there.
       if (area && !fromPin) setUserLocation(approximateCoordinates(area));
       setAreaCenter(area ? { latitude: area.latitude, longitude: area.longitude } : null);

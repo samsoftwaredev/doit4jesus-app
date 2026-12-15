@@ -38,6 +38,11 @@
               "scheme": "https",
               "host": "www.doitforjesus.com",
               "pathPrefix": "/invite"
+            },
+            {
+              "scheme": "https",
+              "host": "www.doitforjesus.com",
+              "pathPrefix": "/events"
             }
           ],
           "category": ["BROWSABLE", "DEFAULT"]
@@ -72,9 +77,26 @@
       ],
       "expo-localization",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Used to add a photo to an event you host.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "writeOnlyAccess": true,
+          "writeOnlyCalendarPermission": "Used to add events you choose to your calendar.",
+          "calendarPermission": "Used to add events you choose to your calendar.",
+          "remindersPermission": false
+        }
+      ],
+      [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Used once to find Catholic churches near you. Your exact location is never saved."
+          "locationWhenInUsePermission": "Used to find Catholic churches and events near you. Only your ZIP code is saved, never your exact location."
         }
       ],
       [

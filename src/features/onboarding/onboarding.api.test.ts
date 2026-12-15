@@ -31,7 +31,7 @@ const completeProfile = {
     acceptedAt: "2026-10-27T06:00:00.000Z",
     communityGuidelinesVersion: "2026-10-28",
     grandfathered: false,
-    privacyVersion: "2026-10-28",
+    privacyVersion: "2026-12-14",
     required: false,
     termsVersion: "2026-10-28",
   },

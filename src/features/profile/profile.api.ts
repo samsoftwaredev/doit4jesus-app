@@ -99,6 +99,7 @@ export function parseCurrentUserProfileData(value: unknown): CurrentUserProfile 
     gender: readNullableGender(value.gender),
     leaderboardVisibility: readString(value.leaderboardVisibility, "leaderboard visibility"),
     legalAcceptance: parseLegalAcceptanceStatus(value.legalAcceptance),
+    postalCode: value.postalCode === undefined ? null : readNullableString(value.postalCode, "ZIP code"),
     preferredLanguage: readString(value.preferredLanguage, "preferred language"),
     profileSetup: parseProfileSetup(value.profileSetup),
     prayerMapVisibility: readString(value.prayerMapVisibility, "prayer map visibility"),

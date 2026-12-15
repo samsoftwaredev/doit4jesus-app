@@ -10,6 +10,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppLoadingScreen } from "@/components";
 import { Button } from "@/components/ui";
 import { AuthProvider, useAuth } from "@/features/auth";
+import { PendingEventLink } from "@/features/events/PendingEventLink";
 import { AchievementProvider, AchievementToastHost, BadgeAwardSubscription } from "@/features/achievements";
 import { BackgroundMusicProvider, BackgroundMusicSideDrawerHandle } from "@/features/background-music";
 import { LiturgySessionProvider } from "@/features/liturgy/liturgy-session";
@@ -82,6 +83,7 @@ function ThemedRoot() {
                 <AccountLanguagePreferenceSync>
                   <RootNavigator />
                   <PendingFriendInviteRedeemer />
+                  <PendingEventLink />
                 </AccountLanguagePreferenceSync>
               </ProfileProvider>
             </NotificationBadgeProvider>
@@ -146,6 +148,7 @@ export function RootNavigator() {
         <Stack.Screen name="change-email" />
         <Stack.Screen name="churches" />
         <Stack.Screen name="demonsCatalog" />
+        <Stack.Screen name="events" />
         <Stack.Screen name="friends" />
         <Stack.Screen name="messages" />
         <Stack.Screen name="notifications" />

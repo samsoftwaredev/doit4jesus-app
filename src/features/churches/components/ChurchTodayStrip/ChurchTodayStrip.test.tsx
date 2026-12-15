@@ -6,6 +6,7 @@ import { ChurchTodayStrip } from "./ChurchTodayStrip";
 
 const mockPush = jest.fn();
 const mockGetUpcoming = jest.fn();
+const mockGetChurchEvents = jest.fn();
 
 jest.mock("expo-router", () => ({
   useFocusEffect: (effect: () => void | (() => void)) => {
@@ -13,6 +14,9 @@ jest.mock("expo-router", () => ({
     React.useEffect(effect, [effect]);
   },
   useRouter: () => ({ push: mockPush }),
+}));
+jest.mock("@/features/events/events.api", () => ({
+  getFollowedChurchEvents: (...args: unknown[]) => mockGetChurchEvents(...args),
 }));
 jest.mock("../../churches.api", () => ({
   getUpcomingChurchServices: (...args: unknown[]) => mockGetUpcoming(...args),
@@ -38,6 +42,7 @@ const response = (data: unknown[], hasMore = false) => ({
 describe("ChurchTodayStrip", () => {
   beforeEach(async () => {
     jest.clearAllMocks();
+    mockGetChurchEvents.mockResolvedValue([]);
     await i18n.changeLanguage("en");
   });
 
@@ -76,5 +81,24 @@ describe("ChurchTodayStrip", () => {
     expect(await screen.findAllByTestId("church-today-strip-card")).toHaveLength(7);
     await fireEvent.press(screen.getByRole("link", { name: "Load more" }));
     expect(mockPush).toHaveBeenCalledWith("/churches/services");
+  });
+
+  it("shows followed-church events in time order, even without service times", async () => {
+    mockGetUpcoming.mockRejectedValue(new Error("offline"));
+    mockGetChurchEvents.mockResolvedValue([
+      {
+        church: { id: "c1", name: "St. Mary" },
+        hasEnded: false,
+        id: "e1",
+        nextStartsAt: at(26, 18),
+        timezone: zone,
+        title: "Parish retreat",
+      },
+    ]);
+    await render(<ChurchTodayStrip now={now} />);
+    expect(await screen.findByText("Parish retreat")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("church-today-strip-event"));
+    expect(mockPush).toHaveBeenCalledWith("/events/e1");
+    expect(mockGetChurchEvents).toHaveBeenCalledWith(14);
   });
 });

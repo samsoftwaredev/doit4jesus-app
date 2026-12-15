@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { ScreenShell } from "@/components/screen-shell";
 import { Card } from "@/components/ui";
 import { FriendRequestItem } from "@/features/friends/components";
+import { eventLocale, formatDay } from "@/features/events/events.format";
 import { useFriendRequests } from "@/features/friends/friends.hooks";
 import { getNotifications, useNotificationBadge } from "@/features/notifications";
 import type { AppNotification } from "@/features/notifications";
@@ -16,11 +17,22 @@ import { theme } from "@/theme/tokens";
 
 /** In-app routes a notification may open; anything else is shown without a link. */
 const OPENABLE_ROUTES = new Set(["/friends", "/friends/requests"]);
+const EVENT_ROUTE = /^\/events\/[0-9a-f-]{36}$/u;
+const EVENT_NOTICES = new Set([
+  "approved",
+  "rejected",
+  "removed",
+  "cancelled",
+  "deleted",
+  "date_skipped",
+  "date_restored",
+  "changed",
+]);
 
 /** Lists friend requests and recent activity, then clears the bell badge once the user has seen them. */
 export default function NotificationsScreen() {
   const styles = useThemedStyles(styleSheet);
-  const { t } = useTranslation();
+  const { i18n, t } = useTranslation();
   const router = useRouter();
   const { markAllSeen } = useNotificationBadge();
   const requests = useFriendRequests("incoming");
@@ -43,6 +55,15 @@ export default function NotificationsScreen() {
   const pendingRequests = requests.requests.filter((request) => request.status === "pending");
   const activity = notifications.filter((item) => item.type !== "friend_request_received");
   const isEmpty = pendingRequests.length === 0 && activity.length === 0;
+
+  /** Event notices are stored with their facts and worded here in the reader's language. */
+  function describe(item: AppNotification): string | null {
+    const { date, kind, reason } = item.payload as { date?: string; kind?: string; reason?: string };
+    if (!item.type.startsWith("event_") || !kind || !EVENT_NOTICES.has(kind)) return item.body;
+    const day = date ? formatDay(date, eventLocale(i18n.resolvedLanguage)) : "";
+    const sentence = t(`events.notices.${kind}`, { date: day });
+    return reason ? `${sentence} ${t("events.detail.reason", { reason })}` : sentence;
+  }
 
   return (
     <ScreenShell
@@ -87,7 +108,9 @@ export default function NotificationsScreen() {
       {activity.length > 0 ? (
         <Card padding="none" title={t("pages.notifications.recent")}>
           {activity.map((item) => {
-            const route = item.actionUrl && OPENABLE_ROUTES.has(item.actionUrl) ? item.actionUrl : null;
+            const url = item.actionUrl;
+            const route = url && (OPENABLE_ROUTES.has(url) || EVENT_ROUTE.test(url)) ? url : null;
+            const body = describe(item);
             return (
               <Pressable
                 accessibilityRole={route ? "button" : undefined}
@@ -97,7 +120,7 @@ export default function NotificationsScreen() {
                 style={styles.activityRow}
               >
                 <Text style={styles.activityTitle}>{item.title}</Text>
-                {item.body ? <Text style={styles.activityBody}>{item.body}</Text> : null}
+                {body ? <Text style={styles.activityBody}>{body}</Text> : null}
               </Pressable>
             );
           })}

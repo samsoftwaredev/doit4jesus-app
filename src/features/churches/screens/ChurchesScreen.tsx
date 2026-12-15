@@ -1,5 +1,6 @@
 import Feather from "@expo/vector-icons/Feather";
 import { useRouter } from "expo-router";
+import type { Href } from "expo-router";
 import { useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -433,6 +434,13 @@ export function ChurchesScreen() {
                   ))}
                 </View>
               ) : null}
+              <Button
+                fullWidth
+                onPress={() => router.push(`/events?churchId=${selectedDetails.id}` as Href)}
+                variant="outline"
+              >
+                {t("events.browse.church")}
+              </Button>
               {detailsLoadFailed ? (
                 <Button fullWidth onPress={() => void selectChurch(selectedDetails.id)} variant="outline">
                   {t("churches.errors.retryDetails")}
