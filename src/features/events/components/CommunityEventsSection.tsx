@@ -1,14 +1,17 @@
+import Feather from "@expo/vector-icons/Feather";
 import { useFocusEffect, useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { IconButton } from "@/components";
 import { Button, Card } from "@/components/ui";
 import { updateCurrentUserProfile } from "@/features/profile/profile.api";
 import { ZipCodeDialog } from "@/features/profile/components/ZipCodeDialog";
 import { logDevelopmentError } from "@/lib/development-logger";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
+import { theme } from "@/theme/tokens";
 
 import { getCommunityEvents } from "../events.api";
 import type { CommunityEvents } from "../events.types";
@@ -68,13 +71,18 @@ export function CommunityEventsSection() {
           <Text accessibilityRole="header" style={styles.title}>
             {t("events.title")}
           </Text>
-          <Button onPress={() => router.push("/events/new" as Href)} size="sm" variant="outline">
-            {t("events.create")}
-          </Button>
+          <IconButton accessibilityLabel={t("events.create")} onPress={() => router.push("/events/new" as Href)}>
+            <Feather accessible={false} color={theme.colors.icon.primary} name="plus" size={theme.sizes.iconSmall} />
+          </IconButton>
         </View>
       }
       footer={
-        <Button fullWidth onPress={() => router.push("/events" as Href)} variant="ghost">
+        <Button
+          fullWidth
+          onPress={() => router.push("/events" as Href)}
+          rightIcon={<Feather color={theme.colors.text.link} name="arrow-right" size={theme.sizes.iconSmall} />}
+          variant="ghost"
+        >
           {t("events.viewMore")}
         </Button>
       }

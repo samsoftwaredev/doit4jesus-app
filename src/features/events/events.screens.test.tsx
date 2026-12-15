@@ -68,7 +68,7 @@ describe("events screens", () => {
     await fireEvent.press(screen.getByTestId("event-card"));
     expect(mockPush).toHaveBeenCalledWith("/events/e1");
     expect(screen.getByText("Events Near Me")).toBeTruthy();
-    await fireEvent.press(screen.getByText("Create Event"));
+    await fireEvent.press(screen.getByRole("button", { name: "Create Event" }));
     expect(mockPush).toHaveBeenCalledWith("/events/new");
     await fireEvent.press(screen.getByText("View More"));
     expect(mockPush).toHaveBeenCalledWith("/events");
@@ -79,7 +79,7 @@ describe("events screens", () => {
     mockGetCommunity.mockResolvedValue({ events: [], scope: "local" });
     await render(<CommunityEventsSection />);
     expect(await screen.findByText("Eventos cerca de mí")).toBeTruthy();
-    expect(screen.getByText("Crear evento")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Crear evento" })).toBeTruthy();
     expect(screen.getByText("Ver más")).toBeTruthy();
   });
 

@@ -1,10 +1,9 @@
-import Feather from "@expo/vector-icons/Feather";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { IconButton, PageHeader } from "@/components";
+import { PageHeader } from "@/components";
 import { useFloatingTabBarInset } from "@/components/navigation/FloatingTabBarInset";
 import { AtmosphericSafeAreaView } from "@/components/atmospheric-safe-area-view";
 import { Button } from "@/components/ui";
@@ -91,22 +90,6 @@ function FriendsScreenContent({ initialData }: { initialData?: ScreenDataRespons
 
   return (
     <AtmosphericSafeAreaView edges={["top"]} style={styles.safeArea}>
-      <View style={[styles.header, { paddingHorizontal: gutter }]}>
-        <PageHeader
-          actions={
-            <IconButton accessibilityLabel={t("friends.addFriendShort")} onPress={openAddFriend} tone="accent">
-              <Feather
-                accessible={false}
-                color={theme.colors.icon.active}
-                name="user-plus"
-                size={theme.sizes.iconSmall}
-              />
-            </IconButton>
-          }
-          description={t("friends.communityDescription")}
-          title={t("friends.community")}
-        />
-      </View>
       <ScrollView
         contentContainerStyle={[
           styles.content,
@@ -114,6 +97,7 @@ function FriendsScreenContent({ initialData }: { initialData?: ScreenDataRespons
         ]}
         showsVerticalScrollIndicator={false}
       >
+        <PageHeader description={t("friends.communityDescription")} title={t("friends.community")} />
         <CommunityEventsSection />
         <View {...tourTarget} testID="community-leaderboard-section">
           {leaderboard.isLoading ? (
@@ -242,7 +226,6 @@ const styleSheet = createThemedStyles((theme) => ({
     paddingBottom: theme.spacing[10],
     width: "100%",
   },
-  header: { alignSelf: "center", maxWidth: theme.sizes.contentMaxWidth, width: "100%" },
   moreFriends: {
     marginTop: theme.spacing[3],
   },
