@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 
 import { i18n } from "@/localization";
 
@@ -25,6 +25,18 @@ describe("AuthScreen", () => {
     expect(screen.getByText("Sign in")).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Go back" }));
     expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("sizes the form card to its content so inputs are not squashed together", async () => {
+    await render(
+      <AuthScreen subtitle="Continue your journey." title="Sign in">
+        <Text>Authentication form</Text>
+      </AuthScreen>,
+    );
+
+    const style = StyleSheet.flatten(screen.getByTestId("auth-card").props.style);
+    expect(style).toMatchObject({ flexGrow: 0, flexShrink: 0 });
+    expect(style.flexBasis).not.toBe("100%");
   });
 
   it("can place the title and subtitle beside the back button", async () => {

@@ -1,8 +1,7 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import * as AppleAuthentication from "expo-apple-authentication";
 import { useRouter } from "expo-router";
 import type { ComponentProps } from "react";
-import { Platform, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { ScreenShell } from "@/components/screen-shell";
@@ -12,13 +11,10 @@ import { theme } from "@/theme/tokens";
 
 type AuthScreenProps = {
   children: React.ReactNode;
-  appleAuthDisabled?: boolean;
-  appleAuthLoading?: boolean;
   compactHeader?: boolean;
   googleAuthDisabled?: boolean;
   googleAuthLoading?: boolean;
   onGoogleAuth?: () => void;
-  onAppleAuth?: () => void;
   subtitle: string;
   title: string;
 };
@@ -31,13 +27,10 @@ type AuthTextInputProps = ComponentProps<typeof TextInput> & {
 /** Renders the shared themed frame and optional Google action used by authentication screens. */
 export function AuthScreen({
   children,
-  appleAuthDisabled = false,
-  appleAuthLoading = false,
   compactHeader = false,
   googleAuthDisabled = false,
   googleAuthLoading = false,
   onGoogleAuth,
-  onAppleAuth,
   subtitle,
   title,
 }: AuthScreenProps) {
@@ -54,22 +47,8 @@ export function AuthScreen({
       onBack={() => router.back()}
       title={title}
     >
-      <Card fullWidth>
+      <Card style={styles.card} testID="auth-card">
         <View style={styles.form}>
-          {Platform.OS === "ios" && onAppleAuth ? (
-            <AppleAuthentication.AppleAuthenticationButton
-              buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
-              buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-              cornerRadius={8}
-              onPress={() => {
-                if (!appleAuthDisabled && !appleAuthLoading) onAppleAuth();
-              }}
-              style={[
-                styles.appleButton,
-                appleAuthDisabled || appleAuthLoading ? styles.appleButtonDisabled : undefined,
-              ]}
-            />
-          ) : null}
           {onGoogleAuth ? (
             <>
               <Button
@@ -151,8 +130,8 @@ export const authScreenStyles = createThemedStyles((theme) => ({
 }));
 
 const styleSheet = createThemedStyles((theme) => ({
-  appleButton: { height: theme.sizes.buttonHeightLarge, width: "100%" },
-  appleButtonDisabled: { opacity: 0.5 },
+  // Size to content: Card's default grow/shrink and fullWidth basis squash the form inside ScreenShell.
+  card: { flexGrow: 0, flexShrink: 0, width: "100%" },
   content: {
     maxWidth: 480,
   },

@@ -2,7 +2,6 @@ export {
   AuthProvider,
   createAuthRedirectUrl,
   getAppleDeletionAuthorizationCode,
-  startAppleSignIn,
   startGoogleOAuth,
   useAuth,
 } from "./auth-provider";

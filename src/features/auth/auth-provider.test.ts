@@ -4,21 +4,8 @@ const mockOpenAuthSessionAsync = jest.fn();
 const mockExchangeCode = jest.fn();
 const mockSetSession = jest.fn();
 const mockSignInWithOAuth = jest.fn();
-const mockSignInWithIdToken = jest.fn();
-const mockUpdateUser = jest.fn();
-const mockAppleSignIn = jest.fn();
-const mockDigest = jest.fn();
 
-jest.mock("expo-apple-authentication", () => ({
-  signInAsync: mockAppleSignIn,
-  AppleAuthenticationScope: { EMAIL: 0, FULL_NAME: 1 },
-}));
-
-jest.mock("expo-crypto", () => ({
-  CryptoDigestAlgorithm: { SHA256: "SHA-256" },
-  digestStringAsync: mockDigest,
-  getRandomBytesAsync: jest.fn(async () => new Uint8Array([1, 2, 3, 4])),
-}));
+jest.mock("expo-apple-authentication", () => ({ signInAsync: jest.fn() }));
 
 jest.mock("expo-linking", () => ({
   createURL: mockCreateUrl,
@@ -34,15 +21,13 @@ jest.mock("@/lib/supabase", () => ({
     auth: {
       exchangeCodeForSession: mockExchangeCode,
       setSession: mockSetSession,
-      signInWithIdToken: mockSignInWithIdToken,
       signInWithOAuth: mockSignInWithOAuth,
-      updateUser: mockUpdateUser,
     },
   },
   supabaseConfigurationError: null,
 }));
 
-const { createAuthRedirectUrl, readAuthParameters, startAppleSignIn, startGoogleOAuth } = jest.requireActual<
+const { createAuthRedirectUrl, readAuthParameters, startGoogleOAuth } = jest.requireActual<
   typeof import("@/features/auth/auth-provider")
 >("@/features/auth/auth-provider");
 
@@ -50,12 +35,9 @@ describe("Supabase auth deep links", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockSetSession.mockResolvedValue({ data: { session: { access_token: "access" } }, error: null });
-    mockDigest.mockResolvedValue("hashed-nonce");
-    mockSignInWithIdToken.mockResolvedValue({ error: null });
-    mockUpdateUser.mockResolvedValue({ error: null });
   });
 
-  it("returns native Google authentication to the app through its deep link", async () => {
+  it("sends native Google authentication through the web callback and back into the app", async () => {
     const { Platform } = jest.requireActual<typeof import("react-native")>("react-native");
     Object.defineProperty(Platform, "OS", { configurable: true, value: "ios" });
     mockSignInWithOAuth.mockResolvedValue({ data: { url: "https://accounts.example/google" }, error: null });
@@ -67,7 +49,7 @@ describe("Supabase auth deep links", () => {
 
     expect(mockSignInWithOAuth).toHaveBeenCalledWith({
       provider: "google",
-      options: { redirectTo: "doit4jesus://", skipBrowserRedirect: true },
+      options: { redirectTo: "https://app.doitforjesus.com/auth/callback", skipBrowserRedirect: true },
     });
     expect(mockOpenAuthSessionAsync).toHaveBeenCalledWith("https://accounts.example/google", "doit4jesus://");
     expect(mockExchangeCode).toHaveBeenCalledWith("abc");
@@ -125,27 +107,24 @@ describe("Supabase auth deep links", () => {
     expect(mockOpenBrowserAsync).not.toHaveBeenCalled();
   });
 
-  it("validates Apple sign-in with a hashed nonce and sends the raw nonce to Supabase", async () => {
-    mockAppleSignIn.mockResolvedValue({
-      identityToken: "apple-identity-token",
-      fullName: { givenName: "Maria", familyName: "Santos" },
-    });
+  it("fails native Google sign-in when the callback returns no session data", async () => {
+    const { Platform } = jest.requireActual<typeof import("react-native")>("react-native");
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "ios" });
+    mockSignInWithOAuth.mockResolvedValue({ data: { url: "https://accounts.example/google" }, error: null });
+    mockOpenAuthSessionAsync.mockResolvedValue({ type: "success", url: "doit4jesus://" });
 
-    await expect(startAppleSignIn()).resolves.toBe(true);
-
-    expect(mockDigest).toHaveBeenCalledWith("SHA-256", "01020304");
-    expect(mockAppleSignIn).toHaveBeenCalledWith(expect.objectContaining({ nonce: "hashed-nonce" }));
-    expect(mockSignInWithIdToken).toHaveBeenCalledWith({
-      provider: "apple",
-      token: "apple-identity-token",
-      nonce: "01020304",
-    });
-    expect(mockUpdateUser).toHaveBeenCalledWith({ data: { full_name: "Maria Santos" } });
+    await expect(startGoogleOAuth()).rejects.toThrow("Google sign-in did not return a session.");
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "web" });
   });
 
-  it("treats Apple cancellation as a normal dismissal", async () => {
-    mockAppleSignIn.mockRejectedValue(Object.assign(new Error("cancelled"), { code: "ERR_REQUEST_CANCELED" }));
-    await expect(startAppleSignIn()).resolves.toBe(false);
-    expect(mockSignInWithIdToken).not.toHaveBeenCalled();
+  it("treats a dismissed native Google sheet as a normal cancellation", async () => {
+    const { Platform } = jest.requireActual<typeof import("react-native")>("react-native");
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "ios" });
+    mockSignInWithOAuth.mockResolvedValue({ data: { url: "https://accounts.example/google" }, error: null });
+    mockOpenAuthSessionAsync.mockResolvedValue({ type: "cancel" });
+
+    await expect(startGoogleOAuth()).resolves.toBeUndefined();
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "web" });
+    expect(mockExchangeCode).not.toHaveBeenCalled();
   });
 });

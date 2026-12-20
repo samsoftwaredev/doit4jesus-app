@@ -1,6 +1,5 @@
 import type { Session } from "@supabase/supabase-js";
 import * as AppleAuthentication from "expo-apple-authentication";
-import * as Crypto from "expo-crypto";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
@@ -20,6 +19,9 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 const GOOGLE_AUTH_REDIRECT_URL = `${APP_CONFIG.appUrl}/`;
+const GOOGLE_AUTH_CALLBACK_URL = `${APP_CONFIG.appUrl}/auth/callback`;
+/** Scheme the web callback page hands off to; it ends the native auth session. */
+const APP_DEEP_LINK = "doit4jesus://";
 
 export function readAuthParameters(url: string): URLSearchParams {
   const [urlWithoutFragment, fragment = ""] = url.split("#");
@@ -73,14 +75,14 @@ export function createAuthRedirectUrl(path: string): string {
 }
 
 /**
- * Starts Google OAuth. On native, the in-app auth session returns to the app's deep link and the session is
- * restored from it; on web, the browser finishes at the canonical web app.
+ * Starts Google OAuth. On native, Google returns to the web app's /auth/callback page, which hands off to the
+ * app's deep link so the auth sheet closes and the session is restored; on web, the browser finishes at the web app.
  */
 export async function startGoogleOAuth(): Promise<void> {
   if (supabaseConfigurationError) throw new Error(supabaseConfigurationError);
 
   const isNative = Platform.OS !== "web";
-  const redirectTo = isNative ? Linking.createURL("/") : GOOGLE_AUTH_REDIRECT_URL;
+  const redirectTo = isNative ? GOOGLE_AUTH_CALLBACK_URL : GOOGLE_AUTH_REDIRECT_URL;
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
@@ -98,42 +100,11 @@ export async function startGoogleOAuth(): Promise<void> {
     return;
   }
 
-  const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-  if (result.type === "success") await restoreSessionFromUrl(result.url);
-}
+  const result = await WebBrowser.openAuthSessionAsync(data.url, APP_DEEP_LINK);
+  if (result.type !== "success") return;
 
-function randomNonce(bytes: Uint8Array) {
-  return Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
-}
-
-/** Completes native Sign in with Apple using a one-time SHA-256 nonce. */
-export async function startAppleSignIn(): Promise<boolean> {
-  if (supabaseConfigurationError) throw new Error(supabaseConfigurationError);
-  try {
-    const rawNonce = randomNonce(await Crypto.getRandomBytesAsync(32));
-    const hashedNonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
-    const credential = await AppleAuthentication.signInAsync({
-      nonce: hashedNonce,
-      requestedScopes: [
-        AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
-        AppleAuthentication.AppleAuthenticationScope.EMAIL,
-      ],
-    });
-    if (!credential.identityToken) throw new Error("Apple did not return an identity token.");
-    const { error } = await supabase.auth.signInWithIdToken({
-      provider: "apple",
-      token: credential.identityToken,
-      nonce: rawNonce,
-    });
-    if (error) throw error;
-
-    const fullName = [credential.fullName?.givenName, credential.fullName?.familyName].filter(Boolean).join(" ");
-    if (fullName) await supabase.auth.updateUser({ data: { full_name: fullName } });
-    return true;
-  } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ERR_REQUEST_CANCELED") return false;
-    throw error;
-  }
+  const { session } = await restoreSessionFromUrl(result.url);
+  if (!session) throw new Error("Google sign-in did not return a session.");
 }
 
 /** Requests a fresh Apple authorization code so the API can revoke it before deletion. */
@@ -186,7 +157,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       const initialUrl = await Linking.getInitialURL();
 
-      if (initialUrl) {
+      // The web callback page only forwards the code to the native app, which holds the PKCE verifier.
+      const isCallbackHandoff = Platform.OS === "web" && initialUrl?.includes("/auth/callback");
+
+      if (initialUrl && !isCallbackHandoff) {
         await applyAuthUrl(initialUrl);
       }
 

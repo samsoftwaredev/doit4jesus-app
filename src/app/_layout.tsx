@@ -140,6 +140,8 @@ export function RootNavigator() {
         headerShown: false,
       }}
     >
+      <Stack.Screen name="auth/callback" />
+
       <Stack.Protected guard={isSignedIn && !isPasswordRecovery && hasCompleteProfile}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="about" />
