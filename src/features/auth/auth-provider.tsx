@@ -4,6 +4,7 @@ import * as Crypto from "expo-crypto";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { Platform } from "react-native";
 
 import { APP_CONFIG } from "@/config/app-config";
 import { logDevelopmentError } from "@/lib/development-logger";
@@ -71,14 +72,20 @@ export function createAuthRedirectUrl(path: string): string {
   return Linking.createURL(path);
 }
 
-/** Starts Google OAuth in a browser that finishes at the canonical production web app. */
+/**
+ * Starts Google OAuth. On native, the in-app auth session returns to the app's deep link and the session is
+ * restored from it; on web, the browser finishes at the canonical web app.
+ */
 export async function startGoogleOAuth(): Promise<void> {
   if (supabaseConfigurationError) throw new Error(supabaseConfigurationError);
+
+  const isNative = Platform.OS !== "web";
+  const redirectTo = isNative ? Linking.createURL("/") : GOOGLE_AUTH_REDIRECT_URL;
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: GOOGLE_AUTH_REDIRECT_URL,
+      redirectTo,
       skipBrowserRedirect: true,
     },
   });
@@ -86,7 +93,13 @@ export async function startGoogleOAuth(): Promise<void> {
   if (error) throw error;
   if (!data.url) throw new Error("Google sign-in could not be started.");
 
-  await WebBrowser.openBrowserAsync(data.url);
+  if (!isNative) {
+    await WebBrowser.openBrowserAsync(data.url);
+    return;
+  }
+
+  const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  if (result.type === "success") await restoreSessionFromUrl(result.url);
 }
 
 function randomNonce(bytes: Uint8Array) {

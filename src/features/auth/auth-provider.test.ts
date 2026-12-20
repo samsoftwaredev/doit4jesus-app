@@ -1,5 +1,7 @@
 const mockCreateUrl = jest.fn(() => "doit4jesus://");
 const mockOpenBrowserAsync = jest.fn();
+const mockOpenAuthSessionAsync = jest.fn();
+const mockExchangeCode = jest.fn();
 const mockSetSession = jest.fn();
 const mockSignInWithOAuth = jest.fn();
 const mockSignInWithIdToken = jest.fn();
@@ -24,11 +26,13 @@ jest.mock("expo-linking", () => ({
 
 jest.mock("expo-web-browser", () => ({
   openBrowserAsync: mockOpenBrowserAsync,
+  openAuthSessionAsync: mockOpenAuthSessionAsync,
 }));
 
 jest.mock("@/lib/supabase", () => ({
   supabase: {
     auth: {
+      exchangeCodeForSession: mockExchangeCode,
       setSession: mockSetSession,
       signInWithIdToken: mockSignInWithIdToken,
       signInWithOAuth: mockSignInWithOAuth,
@@ -49,6 +53,25 @@ describe("Supabase auth deep links", () => {
     mockDigest.mockResolvedValue("hashed-nonce");
     mockSignInWithIdToken.mockResolvedValue({ error: null });
     mockUpdateUser.mockResolvedValue({ error: null });
+  });
+
+  it("returns native Google authentication to the app through its deep link", async () => {
+    const { Platform } = jest.requireActual<typeof import("react-native")>("react-native");
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "ios" });
+    mockSignInWithOAuth.mockResolvedValue({ data: { url: "https://accounts.example/google" }, error: null });
+    mockOpenAuthSessionAsync.mockResolvedValue({ type: "success", url: "doit4jesus://?code=abc" });
+    mockExchangeCode.mockResolvedValue({ data: { session: { access_token: "access" } }, error: null });
+
+    await startGoogleOAuth();
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "web" });
+
+    expect(mockSignInWithOAuth).toHaveBeenCalledWith({
+      provider: "google",
+      options: { redirectTo: "doit4jesus://", skipBrowserRedirect: true },
+    });
+    expect(mockOpenAuthSessionAsync).toHaveBeenCalledWith("https://accounts.example/google", "doit4jesus://");
+    expect(mockExchangeCode).toHaveBeenCalledWith("abc");
+    expect(mockOpenBrowserAsync).not.toHaveBeenCalled();
   });
 
   it("always sends successful Google authentication to the canonical web app", async () => {
