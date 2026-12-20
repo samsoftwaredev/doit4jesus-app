@@ -1,3 +1,4 @@
+import type { ComponentRef } from "react";
 import Feather from "@expo/vector-icons/Feather";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -41,7 +42,7 @@ export function ChurchLocationStep({ onToggle, selected }: ChurchLocationStepPro
   const styles = useThemedStyles(styleSheet);
   const { t } = useTranslation();
   const { scrollToView } = useOnboardingScroll();
-  const yourChurchesRef = useRef<View>(null);
+  const yourChurchesRef = useRef<ComponentRef<typeof View>>(null);
   const revealOnSelectRef = useRef(false);
   const previousSelectedCountRef = useRef(selected.length);
   const [query, setQuery] = useState("");

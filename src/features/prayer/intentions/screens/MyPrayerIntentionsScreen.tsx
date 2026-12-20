@@ -140,7 +140,7 @@ export function MyPrayerIntentionsScreen() {
             >
               {t("intentions.loadMore")}
             </Button>
-          ) : null
+          ) : undefined
         }
         ListHeaderComponent={
           <View style={styles.filters}>

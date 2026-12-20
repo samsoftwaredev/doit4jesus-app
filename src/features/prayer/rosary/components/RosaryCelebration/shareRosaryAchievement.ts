@@ -1,7 +1,7 @@
+import type { ViewInstance } from "@/components/native-instances";
 import { Platform, Share } from "react-native";
 import { captureRef } from "react-native-view-shot";
 import type { RefObject } from "react";
-import type { View } from "react-native";
 import * as Sharing from "expo-sharing";
 
 import { logDevelopmentError } from "@/lib/development-logger";
@@ -30,7 +30,11 @@ async function shareImageOnWeb(dataUri: string, caption: string, dialogTitle: st
  * iOS attaches the caption alongside the picture; Android shares the picture itself. If image capture or file
  * sharing is unavailable, falls back to sharing the caption text so the user can always post something.
  */
-export async function shareRosaryAchievement(imageRef: RefObject<View | null>, caption: string, dialogTitle: string) {
+export async function shareRosaryAchievement(
+  imageRef: RefObject<ViewInstance | null>,
+  caption: string,
+  dialogTitle: string,
+) {
   try {
     const isWeb = Platform.OS === "web";
     const uri = await captureRef(imageRef, {

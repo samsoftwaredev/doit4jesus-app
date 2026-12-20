@@ -46,7 +46,7 @@ describe("legal acceptance gate", () => {
     mockAcceptLegalDocuments.mockResolvedValue({ accepted: true, required: false });
     mockRefreshProfile.mockResolvedValue(undefined);
     mockSignOut.mockResolvedValue({ error: null });
-    jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    jest.spyOn(Linking, "openURL").mockResolvedValue();
   });
 
   afterEach(() => jest.restoreAllMocks());

@@ -1,11 +1,11 @@
-import type { ImageSourcePropType } from "react-native";
+import type { AppImageSource } from "@/components/ui/app-image-source";
 
 /**
  * GENERATED lookup from each bundled artwork to its path under assets/images.
  * Metro's require() ids hide file names at runtime, so this maps the same asset ids back to their credit keys.
  * Regenerate when artwork files are added or removed (a test checks it matches the folders).
  */
-const entries: [ImageSourcePropType, string][] = [
+const entries: [AppImageSource, string][] = [
   [
     require("../../../../../assets/images/mysteriesCartoon/glorious/fifthGlorious.svg"),
     "mysteriesCartoon/glorious/fifthGlorious.svg",
@@ -1488,4 +1488,4 @@ const entries: [ImageSourcePropType, string][] = [
   ],
 ];
 
-export const artworkKeysBySource: ReadonlyMap<ImageSourcePropType, string> = new Map(entries);
+export const artworkKeysBySource: ReadonlyMap<AppImageSource, string> = new Map(entries);

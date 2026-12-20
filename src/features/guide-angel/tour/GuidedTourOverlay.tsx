@@ -1,3 +1,4 @@
+import type { ComponentRef } from "react";
 import Feather from "@expo/vector-icons/Feather";
 import { useRouter, type Href } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -50,7 +51,7 @@ function ActiveTour({ stepIndex }: { stepIndex: number }) {
   const step = TOUR_STEPS[stepIndex];
   const isLast = stepIndex === TOUR_STEPS.length - 1;
 
-  const rootRef = useRef<View>(null);
+  const rootRef = useRef<ComponentRef<typeof View>>(null);
   const [screen, setScreen] = useState<Size>({ height: 0, width: 0 });
   const [origin, setOrigin] = useState({ x: 0, y: 0 });
   const [windowSpotlight, setWindowSpotlight] = useState<Rect | null>(null);

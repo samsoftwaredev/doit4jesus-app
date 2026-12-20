@@ -1,3 +1,4 @@
+import type { ComponentRef } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ScrollView, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 
@@ -6,7 +7,7 @@ import type { ScrollView, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticE
  * indicator taps scroll to their page, and the selection stays aligned when the viewport width changes.
  */
 export function usePagedCarousel(pageCount: number) {
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const selectedPageRef = useRef(0);
   const targetPageRef = useRef<number | null>(null);
   const [pageWidth, setPageWidth] = useState(0);

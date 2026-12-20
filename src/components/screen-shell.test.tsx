@@ -1,7 +1,8 @@
+import type { ScrollViewInstance } from "@/components/native-instances";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createRef } from "react";
 import { render, screen, within } from "@testing-library/react-native";
-import { ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { AppVisualEffectsProvider } from "@/theme/AppVisualEffectsProvider";
 
@@ -136,7 +137,7 @@ describe("ScreenShell", () => {
   });
 
   it("exposes its scroll view to a route that needs to scroll to a section", async () => {
-    const scrollViewRef = createRef<ScrollView>();
+    const scrollViewRef = createRef<ScrollViewInstance>();
 
     await render(
       <AppVisualEffectsProvider>

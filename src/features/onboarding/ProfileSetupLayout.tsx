@@ -1,7 +1,8 @@
+import type { ViewInstance } from "@/components/native-instances";
+import type { ComponentRef, ComponentProps, ReactNode } from "react";
 import Feather from "@expo/vector-icons/Feather";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { LinearGradient } from "expo-linear-gradient";
-import type { ComponentProps, ReactNode } from "react";
 import { useCallback, useMemo, useRef } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -58,13 +59,13 @@ export function ProfileSetupLayout({
   const { t } = useTranslation();
   const { gutter, isLandscape, isLargeText, isTablet } = useResponsiveLayout();
   const useWideLayout = isTablet && isLandscape && !isLargeText;
-  const scrollRef = useRef<ScrollView>(null);
-  const frameRef = useRef<View>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const frameRef = useRef<ComponentRef<typeof View>>(null);
   const scrollOffsetRef = useRef(0);
   const scrollContext = useMemo(
     () => ({
       /** Scrolls so the given view sits just below the top of the visible area. */
-      scrollToView: (view: View | null) => {
+      scrollToView: (view: ViewInstance | null) => {
         const scroller = scrollRef.current;
         const frame = frameRef.current;
         if (!view || !scroller || !frame) return;

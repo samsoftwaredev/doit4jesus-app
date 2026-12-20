@@ -1,4 +1,4 @@
-import type { ImageSourcePropType } from "react-native";
+import type { AppImageSource } from "@/components/ui/app-image-source";
 import { View } from "react-native";
 
 import type { RosaryMystery, RosaryPrayer } from "@/features/prayer/rosary/types";
@@ -9,7 +9,7 @@ import { MysteryScriptureCard } from "../MysteryScriptureCard";
 import { RosaryArtworkCard } from "../RosaryArtworkCard";
 
 export interface RosaryDetailsProps {
-  artworkSource?: ImageSourcePropType;
+  artworkSource?: AppImageSource;
   isNarrationOnly?: boolean;
   mystery?: RosaryMystery;
   prayer?: RosaryPrayer;

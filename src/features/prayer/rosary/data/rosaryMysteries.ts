@@ -1,4 +1,4 @@
-import type { ImageSourcePropType } from "react-native";
+import type { AppImageSource } from "@/components/ui/app-image-source";
 
 import type { RosaryContent } from "@/features/prayer/rosary/data/rosaryContent";
 import { englishRosaryContent } from "@/features/prayer/rosary/data/rosaryContent";
@@ -16,7 +16,7 @@ import { getRosaryPrayers } from "./rosaryPrayers";
 
 const mysteryTypeOrder: RosaryMysteryType[] = ["joyful", "sorrowful", "glorious", "luminous"];
 
-const mysteryImageSources: Record<string, ImageSourcePropType> = {
+const mysteryImageSources: Record<string, AppImageSource> = {
   fifth_glorious: mysteryCartoonImages.fifthGlorious,
   fifth_joyful: mysteryCartoonImages.fifthJoyful,
   fifth_luminous: mysteryCartoonImages.fifthLuminous,
@@ -41,7 +41,7 @@ const mysteryImageSources: Record<string, ImageSourcePropType> = {
 
 const fallbackImageSource = mysteryCartoonImages.firstJoyful;
 
-const classicMysteryImageSources: Record<string, readonly ImageSourcePropType[]> = {
+const classicMysteryImageSources: Record<string, readonly AppImageSource[]> = {
   fifth_glorious: mysteryClassicArt.fifthGlorious,
   fifth_joyful: mysteryClassicArt.fifthJoyful,
   fifth_luminous: mysteryClassicArt.fifthLuminous,
@@ -65,7 +65,7 @@ const classicMysteryImageSources: Record<string, readonly ImageSourcePropType[]>
 };
 
 /** Returns a shuffled copy while leaving the bundled asset collection in its declared order. */
-function shuffleImageSources(sources: readonly ImageSourcePropType[], random: () => number): ImageSourcePropType[] {
+function shuffleImageSources(sources: readonly AppImageSource[], random: () => number): AppImageSource[] {
   const shuffled = [...sources];
   for (let index = shuffled.length - 1; index > 0; index -= 1) {
     const randomIndex = Math.min(index, Math.max(0, Math.floor(random() * (index + 1))));
@@ -82,7 +82,7 @@ export function getRosaryMysteryImageSources(
   appImageKey: string,
   artStyle: RosaryArtStyle = "comic",
   random: () => number = Math.random,
-): readonly ImageSourcePropType[] {
+): readonly AppImageSource[] {
   if (artStyle === "classic") {
     const images = classicMysteryImageSources[appImageKey];
     if (images?.length) return shuffleImageSources(images, random);
@@ -95,7 +95,7 @@ export function getRosaryMysteryImageSource(
   appImageKey: string,
   artStyle: RosaryArtStyle = "comic",
   random: () => number = Math.random,
-): ImageSourcePropType {
+): AppImageSource {
   if (artStyle === "classic") {
     const images = classicMysteryImageSources[appImageKey];
     if (images?.length) return images[Math.min(images.length - 1, Math.floor(random() * images.length))];

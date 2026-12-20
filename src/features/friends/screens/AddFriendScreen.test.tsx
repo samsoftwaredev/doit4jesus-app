@@ -24,7 +24,7 @@ describe("AddFriendScreen", () => {
   });
 
   it("opens the native share sheet with the user's personal invite link", async () => {
-    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: Share.sharedAction });
+    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
     useFriendSearch.mockReturnValue({ error: undefined, isLoading: false, results: [] });
     useSendFriendRequest.mockReturnValue({
       error: undefined,
@@ -44,7 +44,7 @@ describe("AddFriendScreen", () => {
   });
 
   it("localizes the invite action and shared message in Spanish", async () => {
-    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: Share.sharedAction });
+    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
     await i18n.changeLanguage("es");
     useFriendSearch.mockReturnValue({ error: undefined, isLoading: false, results: [] });
     useSendFriendRequest.mockReturnValue({

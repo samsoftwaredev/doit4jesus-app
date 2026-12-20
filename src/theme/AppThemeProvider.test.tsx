@@ -23,7 +23,7 @@ describe("AppThemeProvider", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(ReactNative, "useColorScheme").mockReturnValue("unspecified");
+    jest.spyOn(ReactNative, "useColorScheme").mockReturnValue("unspecified" as unknown as ReactNative.ColorSchemeName);
     mockGetItem.mockResolvedValue(null);
     mockSetItem.mockResolvedValue();
   });

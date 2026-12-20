@@ -34,7 +34,7 @@ describe("RosaryCelebrationView", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (captureRef as jest.Mock).mockResolvedValue("file:///tmp/rosary.png");
-    jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" });
+    jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction", activityType: undefined });
   });
 
   it("emphasizes the streak and shows compact stats", async () => {

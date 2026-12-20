@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import Feather from "@expo/vector-icons/Feather";
 import { Image } from "expo-image";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -25,12 +26,7 @@ export type ChurchHomeSectionProps = {
 };
 
 /** Produces localized Today, Tomorrow, or dated occurrence copy in the church's timezone. */
-function formatOccurrence(
-  occurrence: UpcomingChurchService,
-  now: Date,
-  locale: string,
-  translate: (key: string, options?: Record<string, unknown>) => string,
-): string {
+function formatOccurrence(occurrence: UpcomingChurchService, now: Date, locale: string, translate: TFunction): string {
   const startsAt = new Date(occurrence.startsAt);
   const service = translate(`churches.services.${occurrence.serviceType}`);
   const time = new Intl.DateTimeFormat(locale, {

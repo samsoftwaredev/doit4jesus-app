@@ -124,7 +124,7 @@ export function PrayerIntentionsScreen() {
               >
                 {t("intentions.loadMore")}
               </Button>
-            ) : null
+            ) : undefined
           }
           numColumns={2}
           onEndReached={() => void loadMore()}

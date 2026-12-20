@@ -1,12 +1,12 @@
-import type { ImageSourcePropType } from "react-native";
+import type { AppImageSource } from "@/components/ui/app-image-source";
 
 import type { SupportedLanguage } from "@/localization";
 
-const blessedVirginMaryImage: ImageSourcePropType = require("../../../assets/images/saints/blessed-virgin-mary.png");
+const blessedVirginMaryImage: AppImageSource = require("../../../assets/images/saints/blessed-virgin-mary.png");
 
 export type SaintAvatar = {
   id: string;
-  image: ImageSourcePropType;
+  image: AppImageSource;
   name: string;
 };
 
@@ -215,6 +215,6 @@ export function findSaintAvatar(id: string | null | undefined): SaintAvatar | un
 export function getProfileAvatarSource(
   saintAvatarId: string | null | undefined,
   avatarUrl: string | null | undefined,
-): ImageSourcePropType | string {
+): AppImageSource | string {
   return findSaintAvatar(saintAvatarId)?.image ?? avatarUrl ?? blessedVirginMaryImage;
 }

@@ -1,11 +1,11 @@
 import type { AudioSource } from "expo-audio";
-import type { ImageSourcePropType } from "react-native";
+import type { AppImageSource } from "@/components/ui/app-image-source";
 
 import type { SupportedLanguage } from "@/localization";
 
 export interface BackgroundMusicTrack {
   audioSource: AudioSource;
-  artwork: ImageSourcePropType;
+  artwork: AppImageSource;
   id: string;
   title: Readonly<Record<SupportedLanguage, string>>;
 }

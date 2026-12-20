@@ -1,5 +1,5 @@
+import type { ViewInstance } from "@/components/native-instances";
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
-import type { View } from "react-native";
 
 import type { Rect, TabBarSpec } from "@/components/navigation/tab-geometry";
 
@@ -20,7 +20,7 @@ export type TourContextValue = {
   next: () => void;
   /** Goes back one step; does nothing on the first one. */
   previous: () => void;
-  registerTarget: (id: TourTargetId, node: View | null) => void;
+  registerTarget: (id: TourTargetId, node: ViewInstance | null) => void;
   setTabBarSpec: (spec: TabBarSpec | null) => void;
   start: () => void;
 };
@@ -46,7 +46,7 @@ function wait(ms: number): Promise<void> {
 }
 
 /** Reads a node's rectangle in window coordinates; null when it is hidden or has no size yet. */
-function measureNode(node: View): Promise<Rect | null> {
+function measureNode(node: ViewInstance): Promise<Rect | null> {
   return new Promise((resolve) => {
     // A node that is detached or hidden may never call back, so each attempt gives up after a moment.
     const giveUp = setTimeout(() => resolve(null), MEASURE_TIMEOUT_MS);
@@ -68,7 +68,7 @@ export function TourProvider({ children, onFinish }: TourProviderProps) {
   const [stepIndex, setStepIndex] = useState<number | null>(null);
   const [tabBarSpec, setTabBarSpecState] = useState<TabBarSpec | null>(null);
   const stepIndexRef = useRef<number | null>(null);
-  const targetsRef = useRef(new Map<TourTargetId, View>());
+  const targetsRef = useRef(new Map<TourTargetId, ViewInstance>());
   const onFinishRef = useRef(onFinish);
   onFinishRef.current = onFinish;
 
@@ -97,7 +97,7 @@ export function TourProvider({ children, onFinish }: TourProviderProps) {
     if (current !== null && current > 0) goTo(current - 1);
   }, [goTo]);
 
-  const registerTarget = useCallback((id: TourTargetId, node: View | null) => {
+  const registerTarget = useCallback((id: TourTargetId, node: ViewInstance | null) => {
     if (node) targetsRef.current.set(id, node);
     else targetsRef.current.delete(id);
   }, []);
@@ -137,8 +137,8 @@ export function useGuideTour(): { isActive: boolean; start: () => void } {
 }
 
 /** Marks a view as a spotlight-able section: `<View {...useTourTarget("tour-home")}>`. */
-export function useTourTarget(id: TourTargetId): { collapsable: false; ref: (node: View | null) => void } {
+export function useTourTarget(id: TourTargetId): { collapsable: false; ref: (node: ViewInstance | null) => void } {
   const { registerTarget } = useContext(TourContext);
-  const ref = useCallback((node: View | null) => registerTarget(id, node), [id, registerTarget]);
+  const ref = useCallback((node: ViewInstance | null) => registerTarget(id, node), [id, registerTarget]);
   return { collapsable: false, ref };
 }

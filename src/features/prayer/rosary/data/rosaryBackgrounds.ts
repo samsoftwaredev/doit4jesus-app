@@ -1,4 +1,4 @@
-import type { ImageSourcePropType } from "react-native";
+import type { AppImageSource } from "@/components/ui/app-image-source";
 
 import type { RosaryArtStyle, RosaryBead, RosaryMystery } from "@/features/prayer/rosary/types";
 
@@ -23,7 +23,7 @@ export function getRosaryBackgroundImageSource({
   artStyle,
   bead,
   mystery,
-}: RosaryBackgroundOptions): ImageSourcePropType | undefined {
+}: RosaryBackgroundOptions): AppImageSource | undefined {
   if (!mystery) return undefined;
   if (artStyle !== "classic") return mystery.imageSource;
 

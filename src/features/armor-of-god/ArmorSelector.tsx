@@ -1,3 +1,4 @@
+import type { ComponentRef } from "react";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useRef } from "react";
 import { Pressable, ScrollView, View } from "react-native";
@@ -22,7 +23,7 @@ const selectorStep = selectorItemSize + theme.spacing[2];
 export function ArmorSelector({ items, onSelect, selectedId }: ArmorSelectorProps) {
   const { t } = useTranslation();
   const styles = useThemedStyles(styleSheet);
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   function selectItem(id: string, index: number) {
     scrollViewRef.current?.scrollTo({

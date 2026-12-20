@@ -1,3 +1,4 @@
+import type { ComponentRef } from "react";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
@@ -35,7 +36,7 @@ export type RosaryTabScreenProps = {
 export function RosaryTabScreen({ initialData, scrollTarget }: RosaryTabScreenProps) {
   const router = useRouter();
   const { t } = useTranslation();
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const hasScrolledToGardenRef = useRef(false);
   const [gardenLayoutY, setGardenLayoutY] = useState<number | null>(null);
   const [contentOffsetY, setContentOffsetY] = useState(0);

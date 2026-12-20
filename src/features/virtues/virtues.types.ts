@@ -1,4 +1,5 @@
-import type { ImageSourcePropType, StyleProp, ViewStyle } from "react-native";
+import type { AppImageSource } from "@/components/ui/app-image-source";
+import type { StyleProp, ViewStyle } from "react-native";
 
 export type VirtueId = "faith" | "discipline" | "courage" | "wisdom" | "charity" | "purity";
 
@@ -9,7 +10,7 @@ export interface VirtueScore {
   label: string;
   value: number;
   tone: VirtueTone;
-  icon: ImageSourcePropType;
+  icon: AppImageSource;
 }
 
 export interface VirtueProgressBarProps extends VirtueScore {

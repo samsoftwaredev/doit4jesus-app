@@ -84,7 +84,7 @@ export function FriendRequestsScreen() {
               >
                 {t("friends.loadMore")}
               </Button>
-            ) : null
+            ) : undefined
           }
           onEndReached={() => void requests.loadMore()}
           onEndReachedThreshold={0.5}

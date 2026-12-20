@@ -1,7 +1,7 @@
 import Feather from "@expo/vector-icons/Feather";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import type { ImageSourcePropType } from "react-native";
+import type { AppImageSource } from "@/components/ui/app-image-source";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -13,7 +13,7 @@ import { theme } from "@/theme/tokens";
 import { OrnateCard } from "./OrnateCard";
 
 type MomentForPrayerProps = {
-  mysteryImageSource: ImageSourcePropType;
+  mysteryImageSource: AppImageSource;
   mysteryTitle: string;
   onPrayDigital: () => void;
   onPrayVideo: () => void;

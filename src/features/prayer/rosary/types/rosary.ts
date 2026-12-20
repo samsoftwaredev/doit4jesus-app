@@ -1,4 +1,4 @@
-import type { ImageSourcePropType } from "react-native";
+import type { AppImageSource } from "@/components/ui/app-image-source";
 
 export type RosaryMysteryCategory = string;
 
@@ -53,10 +53,10 @@ export interface RosaryMystery {
   id: string;
   title: string;
   category: RosaryMysteryCategory;
-  backgroundImageSources: readonly ImageSourcePropType[];
+  backgroundImageSources: readonly AppImageSource[];
   fruit: string;
   fruitDescription: string;
-  imageSource: ImageSourcePropType;
+  imageSource: AppImageSource;
   imageAlt: string;
   scriptureReference: string;
   scriptureText: string;
@@ -67,7 +67,7 @@ export interface RosaryMysterySet {
   type: RosaryMysteryType;
   title: string;
   subtitle: string;
-  imageSource: ImageSourcePropType;
+  imageSource: AppImageSource;
   imageAlt: string;
   mysteries: RosaryMystery[];
 }

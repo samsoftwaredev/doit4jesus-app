@@ -1,6 +1,7 @@
+import type { ViewInstance } from "@/components/native-instances";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
-import { Pressable, Text, type View } from "react-native";
+import { Pressable, Text } from "react-native";
 
 import { TourProvider, useGuideTour, useTourInternals, useTourTarget } from "./TourContext";
 import { TOUR_STEPS } from "./tour-steps";
@@ -8,7 +9,7 @@ import { TOUR_STEPS } from "./tour-steps";
 type MeasureCallback = (x: number, y: number, width: number, height: number) => void;
 
 /** Minimal stand-in for a native view that reports a rectangle through `measureInWindow`. */
-function fakeNode(results: [number, number, number, number][]): View {
+function fakeNode(results: [number, number, number, number][]): ViewInstance {
   let call = 0;
   return {
     measureInWindow: (callback: MeasureCallback) => {
@@ -16,7 +17,7 @@ function fakeNode(results: [number, number, number, number][]): View {
       call += 1;
       callback(x, y, width, height);
     },
-  } as unknown as View;
+  } as unknown as ViewInstance;
 }
 
 function wrapper(onFinish?: () => void) {
@@ -87,7 +88,7 @@ describe("TourProvider", () => {
       const { measureTarget } = useTourInternals();
       return (
         <>
-          <Text ref={(node) => target.ref(node as unknown as View | null)}>section</Text>
+          <Text ref={(node) => target.ref(node as unknown as ViewInstance | null)}>section</Text>
           <Pressable accessibilityLabel="measure" onPress={() => void measureTarget("tour-rosary")} />
         </>
       );

@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -17,12 +18,7 @@ export interface CompareStatsSectionProps {
 }
 
 /** Returns localized encouragement based on the selected period's point difference. */
-function getEncouragement(
-  userPoints: number,
-  friendPoints: number,
-  locale: string,
-  translate: (key: string, options?: Record<string, unknown>) => string,
-) {
+function getEncouragement(userPoints: number, friendPoints: number, locale: string, translate: TFunction) {
   const difference = Math.abs(userPoints - friendPoints);
   if (difference === 0) return translate("friends.compare.encouragementEqual");
   const points = formatPoints(difference, locale);

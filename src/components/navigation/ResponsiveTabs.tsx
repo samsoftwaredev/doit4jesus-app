@@ -28,7 +28,7 @@ type TabIconProps = {
 
 /** Renders a decorative navigation glyph while the tab label remains the accessible name. */
 function TabIcon({ color, name, size }: TabIconProps) {
-  return <MaterialCommunityIcons accessible={false} color={color} name={name} size={size} />;
+  return <MaterialCommunityIcons accessible={false} color={color as string} name={name} size={size} />;
 }
 
 const phoneTabItemStyle: ViewStyle = {

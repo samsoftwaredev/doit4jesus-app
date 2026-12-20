@@ -88,7 +88,7 @@ export function PrayersByOthers({
           disableIntervalMomentum
           horizontal
           keyExtractor={getIntentionKey}
-          ListFooterComponent={isLoadingMore ? <LoadingMoreCard isLargeText={isLargeText} /> : null}
+          ListFooterComponent={isLoadingMore ? <LoadingMoreCard isLargeText={isLargeText} /> : undefined}
           ListHeaderComponent={<ShareIntentionCard isLargeText={isLargeText} onPress={onCreateIntention} />}
           onEndReached={hasMore && !errorMessage ? onLoadMore : undefined}
           onEndReachedThreshold={0.6}

@@ -1,4 +1,4 @@
-import type { ImageSourcePropType } from "react-native";
+import type { AppImageSource } from "@/components/ui/app-image-source";
 
 import type { DemonCatalogItem } from "./demons.types";
 
@@ -15,7 +15,7 @@ const demonArtworkByCode = {
   SNOOZLEUMP: require("../../../assets/images/demons/sloth.png"),
   WHISPERWHOMP: require("../../../assets/images/demons/discouragement.png"),
   WOBBLEKNEES: require("../../../assets/images/demons/fear.png"),
-} as const satisfies Record<string, ImageSourcePropType>;
+} as const satisfies Record<string, AppImageSource>;
 
 const demonArtworkByCategory = {
   ANGER: require("../../../assets/images/demons/wrath.png"),
@@ -30,12 +30,12 @@ const demonArtworkByCategory = {
   IMPURITY: require("../../../assets/images/demons/lust.png"),
   PRIDE: require("../../../assets/images/demons/pride.png"),
   SLOTH: require("../../../assets/images/demons/sloth.png"),
-} as const satisfies Record<string, ImageSourcePropType>;
+} as const satisfies Record<string, AppImageSource>;
 
 export function getDemonArtwork({
   category,
   code,
-}: Pick<DemonCatalogItem, "category" | "code">): ImageSourcePropType | undefined {
+}: Pick<DemonCatalogItem, "category" | "code">): AppImageSource | undefined {
   return (
     demonArtworkByCode[code as keyof typeof demonArtworkByCode] ??
     demonArtworkByCategory[category as keyof typeof demonArtworkByCategory]

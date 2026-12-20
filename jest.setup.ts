@@ -49,3 +49,9 @@ jest.mock("react-native-reanimated", () => {
     withTiming: jest.fn((value: unknown) => value),
   };
 });
+
+// GestureDetector requires a GestureHandlerRootView ancestor; tests render screens in isolation.
+jest.mock("react-native-gesture-handler/lib/module/GestureHandlerRootViewContext", () => {
+  const { createContext } = jest.requireActual("react");
+  return { __esModule: true, default: createContext(true) };
+});

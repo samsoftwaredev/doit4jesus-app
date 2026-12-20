@@ -1,3 +1,4 @@
+import type { ScrollViewInstance } from "@/components/native-instances";
 import type { PropsWithChildren, ReactNode, RefObject } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -23,7 +24,7 @@ type ScreenShellProps = PropsWithChildren<{
   onBack?: () => void;
   overlay?: ReactNode;
   showLogo?: boolean;
-  scrollViewRef?: RefObject<ScrollView | null>;
+  scrollViewRef?: RefObject<ScrollViewInstance | null>;
   testID?: string;
   title?: string;
 }>;

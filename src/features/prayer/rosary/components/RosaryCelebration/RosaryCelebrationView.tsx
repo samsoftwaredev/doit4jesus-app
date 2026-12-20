@@ -1,5 +1,6 @@
+import type { TFunction } from "i18next";
+import type { ComponentRef, ReactNode } from "react";
 import { LinearGradient } from "expo-linear-gradient";
-import type { ReactNode } from "react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
@@ -25,7 +26,7 @@ export interface RosaryCelebrationViewProps {
   stats: RosaryCelebrationStats | null;
 }
 
-type TranslateFn = (key: string, options?: Record<string, unknown>) => string;
+type TranslateFn = TFunction;
 
 /** Builds the caption that accompanies the shared picture. */
 export function buildRosaryShareMessage(t: TranslateFn, stats: RosaryCelebrationStats | null): string {
@@ -68,7 +69,7 @@ export function RosaryCelebrationView({
   const { t } = useTranslation();
   const { locale } = useAppLanguage();
   const { width } = useWindowDimensions();
-  const shareImageRef = useRef<View>(null);
+  const shareImageRef = useRef<ComponentRef<typeof View>>(null);
   const number = (value: number | null) => (value === null ? "—" : new Intl.NumberFormat(locale).format(value));
   const isRecord = stats?.isNewRecord === true;
   const streak = stats?.currentStreak ?? null;

@@ -1,3 +1,4 @@
+import type { ComponentRef } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import { forwardRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -25,7 +26,7 @@ export interface RosaryShareImageProps {
  * The picture people post: a starry, gold-and-midnight poster with the streak ringed by a rosary, the logo as its
  * pendant, a few key stats, and an invitation to try the app. Rendered off-screen and captured on share.
  */
-export const RosaryShareImage = forwardRef<View, RosaryShareImageProps>(function RosaryShareImage(
+export const RosaryShareImage = forwardRef<ComponentRef<typeof View>, RosaryShareImageProps>(function RosaryShareImage(
   { callToAction, dateLabel, highlights, isNewRecord, recordLabel, site, streak, streakCaption, title },
   ref,
 ) {

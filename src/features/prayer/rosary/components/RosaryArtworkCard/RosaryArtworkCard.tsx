@@ -1,7 +1,8 @@
+import type { AppImageSource } from "@/components/ui/app-image-source";
 import { Image } from "expo-image";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, useWindowDimensions, View, type ImageSourcePropType } from "react-native";
+import { Text, useWindowDimensions, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
 import { getArtworkCredit } from "@/features/prayer/rosary/data/getArtworkCredit";
@@ -9,7 +10,7 @@ import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles"
 import { theme } from "@/theme/tokens";
 
 export interface RosaryArtworkCardProps {
-  imageSource?: ImageSourcePropType;
+  imageSource?: AppImageSource;
 }
 
 /** Calculates a responsive devotional frame height while preserving useful phone, tablet, and desktop bounds. */

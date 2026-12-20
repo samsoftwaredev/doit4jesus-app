@@ -1,5 +1,6 @@
+import type { AppImageSource } from "@/components/ui/app-image-source";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { Image, Text, View, type ImageSourcePropType } from "react-native";
+import { Image, Text, View } from "react-native";
 import blueFlower from "../../../../assets/images/flowers/blueFlower.png";
 import blueHydrangea from "../../../../assets/images/flowers/blueHydrangea.png";
 import lavender from "../../../../assets/images/flowers/lavender.png";
@@ -57,7 +58,7 @@ const flowerImages = {
   sunflower,
   whiteDaisy,
   whiteLily,
-} as const satisfies Record<DayCalendarFlower, ImageSourcePropType>;
+} as const satisfies Record<DayCalendarFlower, AppImageSource>;
 
 const stateAccessibilityLabels: Record<DayCalendarTileState, (day: number) => string> = {
   completed: (day) => `Day ${day}, rosary completed`,
