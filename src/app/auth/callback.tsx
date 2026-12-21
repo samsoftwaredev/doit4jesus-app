@@ -1,26 +1,43 @@
-import { useEffect } from "react";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
-
 import { useTranslation } from "react-i18next";
 
+import { useAuth } from "@/features/auth";
+import { clearWebOAuthFlag, isWebOAuthPending } from "@/features/auth/oauth-popup";
 import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles";
 
 /** Fixed target: the page never forwards to a caller-supplied address. */
 const APP_DEEP_LINK = "doit4jesus://";
 
-/** Hands the OAuth result from the web domain back to the native app so its auth sheet can close. */
+/**
+ * Finishes Google sign-in on the web domain. A tab opened by the web app signs in and closes itself;
+ * otherwise (native auth sheet) the result is handed to the app's deep link, which ends the sheet.
+ */
 export default function AuthCallbackScreen() {
   const styles = useThemedStyles(styleSheet);
   const { t } = useTranslation();
+  const router = useRouter();
+  const { session } = useAuth();
+  const [isWebTab] = useState(isWebOAuthPending);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || isWebTab) return;
     window.location.replace(`${APP_DEEP_LINK}${window.location.search}${window.location.hash}`);
-  }, []);
+  }, [isWebTab]);
+
+  useEffect(() => {
+    if (!isWebTab || !session) return;
+    clearWebOAuthFlag();
+    window.close();
+    // window.close() is ignored for tabs the user opened themselves; continue in the app instead.
+    const timer = setTimeout(() => router.replace("/"), 300);
+    return () => clearTimeout(timer);
+  }, [isWebTab, router, session]);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.message}>{t("auth.returningToApp")}</Text>
+      <Text style={styles.message}>{t(isWebTab ? "auth.signedInClosing" : "auth.returningToApp")}</Text>
     </View>
   );
 }

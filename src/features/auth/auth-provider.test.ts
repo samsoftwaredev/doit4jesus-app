@@ -56,17 +56,23 @@ describe("Supabase auth deep links", () => {
     expect(mockOpenBrowserAsync).not.toHaveBeenCalled();
   });
 
-  it("always sends successful Google authentication to the canonical web app", async () => {
+  it("sends web Google authentication through the canonical callback page and flags the tab", async () => {
     mockSignInWithOAuth.mockResolvedValue({ data: { url: "https://accounts.example/google" }, error: null });
     mockOpenBrowserAsync.mockResolvedValue({ type: "opened" });
+    const setItem = jest.fn();
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: { getItem: jest.fn(), removeItem: jest.fn(), setItem },
+    });
 
     await startGoogleOAuth();
 
+    expect(setItem).toHaveBeenCalledWith("doit4jesus.oauth.web", "1");
     expect(mockCreateUrl).not.toHaveBeenCalled();
     expect(mockSignInWithOAuth).toHaveBeenCalledWith({
       provider: "google",
       options: {
-        redirectTo: "https://app.doitforjesus.com/",
+        redirectTo: "https://app.doitforjesus.com/auth/callback",
         skipBrowserRedirect: true,
       },
     });

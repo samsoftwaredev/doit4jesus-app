@@ -9,6 +9,8 @@ import { APP_CONFIG } from "@/config/app-config";
 import { logDevelopmentError } from "@/lib/development-logger";
 import { supabase, supabaseConfigurationError } from "@/lib/supabase";
 
+import { isWebOAuthPending, markWebOAuthStarted } from "./oauth-popup";
+
 type AuthContextValue = {
   configurationError: string | null;
   finishPasswordRecovery: () => void;
@@ -18,7 +20,6 @@ type AuthContextValue = {
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-const GOOGLE_AUTH_REDIRECT_URL = `${APP_CONFIG.appUrl}/`;
 const GOOGLE_AUTH_CALLBACK_URL = `${APP_CONFIG.appUrl}/auth/callback`;
 /** Scheme the web callback page hands off to; it ends the native auth session. */
 const APP_DEEP_LINK = "doit4jesus://";
@@ -76,13 +77,14 @@ export function createAuthRedirectUrl(path: string): string {
 
 /**
  * Starts Google OAuth. On native, Google returns to the web app's /auth/callback page, which hands off to the
- * app's deep link so the auth sheet closes and the session is restored; on web, the browser finishes at the web app.
+ * app's deep link so the auth sheet closes and the session is restored; on web, the same page signs the new tab in and closes it.
  */
 export async function startGoogleOAuth(): Promise<void> {
   if (supabaseConfigurationError) throw new Error(supabaseConfigurationError);
 
   const isNative = Platform.OS !== "web";
-  const redirectTo = isNative ? GOOGLE_AUTH_CALLBACK_URL : GOOGLE_AUTH_REDIRECT_URL;
+  // Web also returns through the callback page so the tab opened for Google can close itself.
+  const redirectTo = GOOGLE_AUTH_CALLBACK_URL;
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
@@ -96,6 +98,7 @@ export async function startGoogleOAuth(): Promise<void> {
   if (!data.url) throw new Error("Google sign-in could not be started.");
 
   if (!isNative) {
+    markWebOAuthStarted();
     await WebBrowser.openBrowserAsync(data.url);
     return;
   }
@@ -158,7 +161,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const initialUrl = await Linking.getInitialURL();
 
       // The web callback page only forwards the code to the native app, which holds the PKCE verifier.
-      const isCallbackHandoff = Platform.OS === "web" && initialUrl?.includes("/auth/callback");
+      const isCallbackHandoff = Platform.OS === "web" && initialUrl?.includes("/auth/callback") && !isWebOAuthPending();
 
       if (initialUrl && !isCallbackHandoff) {
         await applyAuthUrl(initialUrl);
