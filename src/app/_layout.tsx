@@ -12,7 +12,6 @@ import { Button } from "@/components/ui";
 import { AuthProvider, useAuth } from "@/features/auth";
 import { PendingEventLink } from "@/features/events/PendingEventLink";
 import { AchievementProvider, AchievementToastHost, BadgeAwardSubscription } from "@/features/achievements";
-import { BackgroundMusicProvider, BackgroundMusicSideDrawerHandle } from "@/features/background-music";
 import { LiturgySessionProvider } from "@/features/liturgy/liturgy-session";
 import { getProfileAccessState, ProfileProvider, useCurrentProfile } from "@/features/profile";
 import { logDevelopmentError } from "@/lib/development-logger";
@@ -189,12 +188,8 @@ export function RootNavigator() {
   if (!isSignedIn || isPasswordRecovery || !hasCompleteProfile) return navigator;
 
   return (
-    <LiturgySessionProvider>
-      <BackgroundMusicProvider>
-        {navigator}
-        <BackgroundMusicSideDrawerHandle />
-      </BackgroundMusicProvider>
-    </LiturgySessionProvider>
+    // Background music is disabled for now; the feature lives in src/features/background-music.
+    <LiturgySessionProvider>{navigator}</LiturgySessionProvider>
   );
 }
 

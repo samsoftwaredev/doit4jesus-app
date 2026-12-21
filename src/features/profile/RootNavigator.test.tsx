@@ -102,28 +102,11 @@ describe("Root navigator profile error", () => {
     expect(getByRole("button", { name: "Cerrar sesión" })).toBeTruthy();
   });
 
-  it("mounts background music only for the complete signed-in app", async () => {
+  it("does not mount background music while it is disabled", async () => {
     mockProfileAccessState = "complete";
     const rendered = await render(<RootNavigator />);
 
-    expect(rendered.getByTestId("background-music-provider")).toBeTruthy();
-    expect(rendered.getByText("Background music drawer")).toBeTruthy();
-
-    mockAuthState = { ...mockAuthState, session: null };
-    await rendered.rerender(<RootNavigator />);
     expect(rendered.queryByTestId("background-music-provider")).toBeNull();
-
-    mockAuthState = { ...mockAuthState, isPasswordRecovery: true, session: { user: { id: "user-1" } } };
-    await rendered.rerender(<RootNavigator />);
-    expect(rendered.queryByTestId("background-music-provider")).toBeNull();
-
-    mockAuthState = { ...mockAuthState, isPasswordRecovery: false };
-    mockProfileAccessState = "onboarding";
-    await rendered.rerender(<RootNavigator />);
-    expect(rendered.queryByTestId("background-music-provider")).toBeNull();
-
-    mockProfileAccessState = "legal";
-    await rendered.rerender(<RootNavigator />);
-    expect(rendered.queryByTestId("background-music-provider")).toBeNull();
+    expect(rendered.queryByText("Background music drawer")).toBeNull();
   });
 });
