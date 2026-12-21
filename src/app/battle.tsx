@@ -1,3 +1,4 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -18,6 +19,7 @@ export default function BattleScreen() {
   const { t } = useTranslation();
   const styles = useThemedStyles(styleSheet);
   const router = useRouter();
+  const goBack = useBackNavigation("/home");
   const [demons, setDemons] = useState<readonly DemonCatalogItem[]>([]);
   const [isLoadingCatalog, setIsLoadingCatalog] = useState(true);
   const [catalogError, setCatalogError] = useState<string>();
@@ -87,7 +89,7 @@ export default function BattleScreen() {
       background={<BattleBackground />}
       description={t("formation.battle.arenaDescription")}
       headerVariant="compact"
-      onBack={() => router.back()}
+      onBack={goBack}
       title={t("formation.battle.arena")}
     >
       {isLoadingCatalog ? (

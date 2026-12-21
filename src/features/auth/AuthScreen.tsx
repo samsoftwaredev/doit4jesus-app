@@ -1,5 +1,5 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { useRouter } from "expo-router";
 import type { ComponentProps } from "react";
 import { Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -36,7 +36,7 @@ export function AuthScreen({
 }: AuthScreenProps) {
   const styles = useThemedStyles(styleSheet);
   const { t } = useTranslation();
-  const router = useRouter();
+  const goBack = useBackNavigation("/");
 
   return (
     <ScreenShell
@@ -44,7 +44,7 @@ export function AuthScreen({
       description={subtitle}
       eyebrow={t("auth.eyebrow")}
       headerVariant={compactHeader ? "compact" : undefined}
-      onBack={() => router.back()}
+      onBack={goBack}
       title={title}
     >
       <Card style={styles.card} testID="auth-card">

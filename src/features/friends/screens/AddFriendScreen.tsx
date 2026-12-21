@@ -1,3 +1,4 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import Feather from "@expo/vector-icons/Feather";
 import { useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
@@ -29,7 +30,7 @@ function statusKey(result: UserSearchResult, requestedUsernames: string[]): stri
 export function AddFriendScreen() {
   const styles = useThemedStyles(styleSheet);
   const { t } = useTranslation();
-  const router = useRouter();
+  const goBack = useBackNavigation("/community");
   const [query, setQuery] = useState("");
   const [isPreparingInvite, setIsPreparingInvite] = useState(false);
   const [inviteError, setInviteError] = useState(false);
@@ -54,11 +55,7 @@ export function AddFriendScreen() {
 
   return (
     <AtmosphericSafeAreaView edges={["top", "bottom"]} style={styles.safeArea}>
-      <BackHeader
-        description={t("friends.addDescription")}
-        onBack={() => router.back()}
-        title={t("friends.addFriend")}
-      />
+      <BackHeader description={t("friends.addDescription")} onBack={goBack} title={t("friends.addFriend")} />
       <KeyboardAvoidingView
         behavior={Platform.select({ ios: "padding", default: undefined })}
         style={styles.keyboardAvoiding}

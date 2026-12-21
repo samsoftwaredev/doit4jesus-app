@@ -8,7 +8,7 @@ const mockParams: { intentionId?: string | string[] } = {};
 
 jest.mock("expo-router", () => ({
   useLocalSearchParams: () => mockParams,
-  useRouter: () => ({ back: mockBack }),
+  useRouter: () => ({ back: mockBack, canGoBack: () => true }),
 }));
 jest.mock("@/components/navigation", () => ({
   BackHeader: ({ title, onBack }: { title: string; onBack: () => void }) => {

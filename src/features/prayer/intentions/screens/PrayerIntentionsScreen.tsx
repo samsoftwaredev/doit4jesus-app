@@ -1,3 +1,4 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import Feather from "@expo/vector-icons/Feather";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -20,6 +21,7 @@ export function PrayerIntentionsScreen() {
   const styles = useThemedStyles(styleSheet);
   const { t } = useTranslation();
   const router = useRouter();
+  const goBack = useBackNavigation("/prayer");
   const [intentions, setIntentions] = useState<ApprovedPrayerIntention[]>([]);
   const [error, setError] = useState<string>();
   const [isLoading, setIsLoading] = useState(true);
@@ -68,7 +70,7 @@ export function PrayerIntentionsScreen() {
     <AtmosphericSafeAreaView edges={["top", "bottom"]} style={styles.safeArea}>
       <BackHeader
         description={t("intentions.description")}
-        onBack={() => router.back()}
+        onBack={goBack}
         rightAction={
           <IconButton
             accessibilityLabel={t("intentions.shareLabel")}

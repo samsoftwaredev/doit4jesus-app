@@ -1,3 +1,4 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import Feather from "@expo/vector-icons/Feather";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -57,6 +58,7 @@ async function loadWeekServices(now: Date): Promise<UpcomingChurchService[]> {
 export function ChurchServicesScreen({ now }: ChurchServicesScreenProps) {
   const styles = useThemedStyles(styleSheet);
   const router = useRouter();
+  const goBack = useBackNavigation("/home");
   const insets = useSafeAreaInsets();
   const { i18n, t } = useTranslation();
   const locale = i18n.resolvedLanguage === "es" ? "es-MX" : "en-US";
@@ -197,7 +199,7 @@ export function ChurchServicesScreen({ now }: ChurchServicesScreenProps) {
         <PageHeader
           backAccessibilityLabel={t("common.back")}
           description={t("churches.servicesPage.description")}
-          onBack={() => router.back()}
+          onBack={goBack}
           title={t("churches.servicesPage.title")}
           variant="compact"
         />

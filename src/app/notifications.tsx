@@ -1,3 +1,4 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import Feather from "@expo/vector-icons/Feather";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -34,6 +35,7 @@ export default function NotificationsScreen() {
   const styles = useThemedStyles(styleSheet);
   const { i18n, t } = useTranslation();
   const router = useRouter();
+  const goBack = useBackNavigation("/home");
   const { markAllSeen } = useNotificationBadge();
   const requests = useFriendRequests("incoming");
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
@@ -70,7 +72,7 @@ export default function NotificationsScreen() {
       contentContainerStyle={styles.content}
       description={t("pages.notifications.description")}
       headerVariant="compact"
-      onBack={() => router.back()}
+      onBack={goBack}
       title={t("pages.notifications.title")}
     >
       {pendingRequests.length > 0 ? (

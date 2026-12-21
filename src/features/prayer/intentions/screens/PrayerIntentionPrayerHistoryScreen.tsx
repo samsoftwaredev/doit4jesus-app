@@ -1,5 +1,6 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import Feather from "@expo/vector-icons/Feather";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -24,7 +25,7 @@ export function PrayerIntentionPrayerHistoryScreen() {
   const styles = useThemedStyles(styleSheet);
   const { t } = useTranslation();
   const { colorScheme } = useAppTheme();
-  const router = useRouter();
+  const goBack = useBackNavigation("/prayer");
   const { intentionId: rawIntentionId } = useLocalSearchParams<{ intentionId?: string | string[] }>();
   const intentionId = firstString(rawIntentionId);
   const [summary, setSummary] = useState<PrayerIntentionPrayerSummary>();
@@ -56,7 +57,7 @@ export function PrayerIntentionPrayerHistoryScreen() {
     <AtmosphericSafeAreaView edges={["top", "bottom"]} style={styles.safeArea}>
       <BackHeader
         description={t("intentions.activity.description")}
-        onBack={() => router.back()}
+        onBack={goBack}
         title={t("intentions.activity.title")}
       />
       {isLoading ? (

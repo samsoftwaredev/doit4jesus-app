@@ -16,7 +16,7 @@ jest.mock("expo-router", () => ({
     mockRedirect(props.href);
     return null;
   },
-  useRouter: () => ({ back: mockBack, setParams: mockSetParams }),
+  useRouter: () => ({ back: mockBack, canGoBack: () => true, setParams: mockSetParams }),
 }));
 
 const readings: DailyReading[] = [

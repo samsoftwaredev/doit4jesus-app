@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -11,7 +11,7 @@ import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles"
 export function EventScreen({ children, title }: { children: ReactNode; title: string }) {
   const styles = useThemedStyles(styleSheet);
   const { t } = useTranslation();
-  const router = useRouter();
+  const goBack = useBackNavigation("/community");
 
   return (
     <SafeAreaView edges={["top", "bottom"]} style={styles.safeArea}>
@@ -20,7 +20,7 @@ export function EventScreen({ children, title }: { children: ReactNode; title: s
           <PageHeader
             backAccessibilityLabel={t("common.back")}
             description={t("events.title")}
-            onBack={() => (router.canGoBack() ? router.back() : router.replace("/community" as never))}
+            onBack={goBack}
             title={title}
             variant="compact"
           />

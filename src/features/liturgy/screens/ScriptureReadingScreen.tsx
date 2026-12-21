@@ -1,3 +1,4 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Redirect, useRouter } from "expo-router";
 import { useCallback, useRef, useState } from "react";
@@ -26,6 +27,7 @@ export type ScriptureReadingScreenProps = {
 export function ScriptureReadingScreen({ readingId }: ScriptureReadingScreenProps) {
   const session = useLiturgySession();
   const router = useRouter();
+  const goBack = useBackNavigation("/mass");
   const { t } = useTranslation();
   const styles = useThemedStyles(styleSheet);
 
@@ -43,7 +45,7 @@ export function ScriptureReadingScreen({ readingId }: ScriptureReadingScreenProp
 
   return (
     <AtmosphericSafeAreaView edges={["top", "bottom"]} style={styles.safeArea}>
-      <BackHeader description={reading.citation} onBack={() => router.back()} title={typeName(reading)} />
+      <BackHeader description={reading.citation} onBack={goBack} title={typeName(reading)} />
       <Text
         accessibilityLabel={t("liturgy.readings.completedCountLabel", {
           completed: completedCount,

@@ -1,3 +1,4 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import Feather from "@expo/vector-icons/Feather";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -29,6 +30,7 @@ export default function SettingsScreen() {
   const styles = useThemedStyles(styleSheet);
   const { t } = useTranslation();
   const router = useRouter();
+  const goBack = useBackNavigation("/profile");
   const { configurationError } = useAuth();
   const { notificationPreferences: cachedNotificationPreferences, replaceNotificationPreferences } =
     useCurrentProfile();
@@ -142,7 +144,7 @@ export default function SettingsScreen() {
       contentContainerStyle={styles.content}
       description={t("settings.description")}
       headerVariant="compact"
-      onBack={() => router.back()}
+      onBack={goBack}
       title={t("settings.title")}
       testID="settings-screen"
     >

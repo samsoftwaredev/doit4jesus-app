@@ -8,7 +8,9 @@ const mockCreatePrayerIntention = jest.fn();
 const mockInvalidateMyPrayerIntentions = jest.fn();
 const mockReplace = jest.fn();
 
-jest.mock("expo-router", () => ({ useRouter: () => ({ back: mockBack, replace: mockReplace }) }));
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ back: mockBack, canGoBack: () => true, replace: mockReplace }),
+}));
 jest.mock("@/features/prayer/intentions", () => ({
   createPrayerIntention: (...args: unknown[]) => mockCreatePrayerIntention(...args),
   getPrayerIntentionTheme: () => ({ icon: "star", surface: "#123", surfaceLight: "#456" }),

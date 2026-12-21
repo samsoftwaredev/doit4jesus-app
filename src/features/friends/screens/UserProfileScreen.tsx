@@ -1,3 +1,4 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
@@ -25,6 +26,7 @@ export function UserProfileScreen({ username }: { username: string | undefined }
   const { t } = useTranslation();
   const { locale } = useAppLanguage();
   const router = useRouter();
+  const goBack = useBackNavigation("/community");
   const { error, isLoading, profile, reload, setProfile } = useUserProfile(username);
   const [isMutating, setIsMutating] = useState(false);
   const [actionError, setActionError] = useState(false);
@@ -65,7 +67,7 @@ export function UserProfileScreen({ username }: { username: string | undefined }
     <AtmosphericSafeAreaView edges={["top", "bottom"]} style={styles.safeArea}>
       <BackHeader
         description={t("friends.userProfile.description")}
-        onBack={() => router.back()}
+        onBack={goBack}
         title={t("friends.userProfile.title")}
       />
       {isLoading && !profile ? (

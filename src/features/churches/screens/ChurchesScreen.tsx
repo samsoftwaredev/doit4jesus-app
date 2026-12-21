@@ -1,3 +1,4 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import Feather from "@expo/vector-icons/Feather";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
@@ -69,6 +70,7 @@ function formatRecurringTime(value: string, locale: string): string {
 /** Renders full-bleed church discovery while route-scoped reminder drafts remain available to review. */
 export function ChurchesScreen() {
   const router = useRouter();
+  const goBack = useBackNavigation("/home");
   const styles = useThemedStyles(styleSheet);
   const { i18n, t } = useTranslation();
   const { height: viewportHeight } = useWindowDimensions();
@@ -338,7 +340,7 @@ export function ChurchesScreen() {
           <PageHeader
             backAccessibilityLabel={t("common.back")}
             description={t("churches.search.description")}
-            onBack={() => router.back()}
+            onBack={goBack}
             title={t("churches.search.title")}
             variant="compact"
           />

@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import { useState } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -19,7 +19,7 @@ import { useThemedStyles } from "@/theme/createThemedStyles";
 export default function ChangeEmailScreen() {
   const styles = useThemedStyles(authScreenStyles);
   const { t } = useTranslation();
-  const router = useRouter();
+  const goBack = useBackNavigation("/profile");
   const { configurationError } = useAuth();
   const [email, setEmail] = useState("");
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -69,7 +69,7 @@ export default function ChangeEmailScreen() {
         >
           {t("auth.changeEmail")}
         </Button>
-        <Button fullWidth onPress={() => router.back()} variant="ghost">
+        <Button fullWidth onPress={goBack} variant="ghost">
           {t("common.cancel")}
         </Button>
       </View>

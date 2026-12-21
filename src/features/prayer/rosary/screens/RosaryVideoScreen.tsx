@@ -1,5 +1,6 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import Feather from "@expo/vector-icons/Feather";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -107,7 +108,7 @@ export function RosaryVideoScreen({
 }) {
   const { t } = useTranslation();
   const styles = useThemedStyles(styleSheet);
-  const router = useRouter();
+  const goBack = useBackNavigation("/prayer");
   const { queueAchievement } = useAchievement();
   const playerRef = useRef<RosaryVideoPlayerHandle>(null);
   const mountedRef = useRef(true);
@@ -144,7 +145,7 @@ export function RosaryVideoScreen({
   );
 
   /** Returns to the previous protected route. */
-  const handleBack = useCallback(() => router.back(), [router]);
+  const handleBack = goBack;
 
   /** Records the threshold completion once and preserves its idempotency key for a manual retry. */
   const recordCompletion = useCallback(async () => {

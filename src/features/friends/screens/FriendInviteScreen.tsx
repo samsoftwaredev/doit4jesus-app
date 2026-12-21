@@ -1,3 +1,4 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
@@ -18,6 +19,7 @@ export function FriendInviteScreen({ code }: { code: string }) {
   const styles = useThemedStyles(styleSheet);
   const { t } = useTranslation();
   const router = useRouter();
+  const goBack = useBackNavigation("/community");
   const [preview, setPreview] = useState<FriendInvitePreview>();
   const [isLoading, setIsLoading] = useState(true);
   const [isInvalid, setIsInvalid] = useState(false);
@@ -46,8 +48,7 @@ export function FriendInviteScreen({ code }: { code: string }) {
   /** Leaves the invite, returning to the previous screen or Community when opened from a link. */
   function leave() {
     void clearPendingFriendInvite();
-    if (router.canGoBack()) router.back();
-    else router.replace("/community");
+    goBack();
   }
 
   /** Accepts the invite and shows the new friend in Community. */

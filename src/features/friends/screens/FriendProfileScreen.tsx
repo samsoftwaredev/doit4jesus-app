@@ -1,3 +1,4 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Alert, ScrollView, Text, View } from "react-native";
@@ -25,6 +26,7 @@ export function FriendProfileScreen({ friendId }: { friendId: string | undefined
   const { t } = useTranslation();
   const { locale } = useAppLanguage();
   const router = useRouter();
+  const goBack = useBackNavigation("/community");
   const profile = useFriendProfile(friendId);
   const removalInFlight = useRef(false);
   const [isRemoving, setIsRemoving] = useState(false);
@@ -86,11 +88,7 @@ export function FriendProfileScreen({ friendId }: { friendId: string | undefined
 
   return (
     <AtmosphericSafeAreaView edges={["top", "bottom"]} style={styles.safeArea}>
-      <BackHeader
-        description={t("friends.profile.description")}
-        onBack={() => router.back()}
-        title={t("friends.profile.title")}
-      />
+      <BackHeader description={t("friends.profile.description")} onBack={goBack} title={t("friends.profile.title")} />
       {profile.isLoading ? (
         <View style={styles.state}>
           <FriendsState message={t("friends.profile.loading")} title={t("friends.profile.title")} type="loading" />

@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -9,14 +9,14 @@ import { createThemedStyles, useThemedStyles } from "@/theme/createThemedStyles"
 export default function AboutScreen() {
   const styles = useThemedStyles(styleSheet);
   const { t } = useTranslation();
-  const router = useRouter();
+  const goBack = useBackNavigation("/home");
 
   return (
     <ScreenShell
       contentContainerStyle={styles.content}
       description={t("pages.about.description")}
       headerVariant="compact"
-      onBack={() => router.back()}
+      onBack={goBack}
       title={t("pages.about.title")}
     >
       <View style={styles.card}>

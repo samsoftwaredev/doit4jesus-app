@@ -23,7 +23,7 @@ jest.mock("@react-native-async-storage/async-storage", () => ({
 }));
 
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: jest.fn(), navigate: jest.fn(), replace: jest.fn() }),
+  useRouter: () => ({ back: jest.fn(), canGoBack: jest.fn(() => true), navigate: jest.fn(), replace: jest.fn() }),
 }));
 
 jest.mock("react-native-reanimated", () => {

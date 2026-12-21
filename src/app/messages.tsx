@@ -1,5 +1,5 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import Feather from "@expo/vector-icons/Feather";
-import { useRouter } from "expo-router";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -12,14 +12,14 @@ import { theme } from "@/theme/tokens";
 export default function MessagesScreen() {
   const styles = useThemedStyles(styleSheet);
   const { t } = useTranslation();
-  const router = useRouter();
+  const goBack = useBackNavigation("/home");
 
   return (
     <ScreenShell
       contentContainerStyle={styles.content}
       description={t("pages.messages.description")}
       headerVariant="compact"
-      onBack={() => router.back()}
+      onBack={goBack}
       title={t("pages.messages.title")}
     >
       <Card title={t("pages.messages.inbox")}>

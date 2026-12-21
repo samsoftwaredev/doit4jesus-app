@@ -29,7 +29,7 @@ jest.mock("expo-router", () => ({
       return cleanup;
     }, [effect]);
   },
-  useRouter: () => ({ back: mockBack, replace: mockReplace }),
+  useRouter: () => ({ back: mockBack, canGoBack: () => true, replace: mockReplace }),
 }));
 jest.mock("@/features/achievements", () => ({
   useAchievement: () => ({ queueAchievement: mockQueueAchievement }),

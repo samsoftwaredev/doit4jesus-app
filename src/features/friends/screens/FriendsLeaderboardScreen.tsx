@@ -1,3 +1,4 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { FlatList, RefreshControl, Text, View } from "react-native";
@@ -33,6 +34,7 @@ export function FriendsLeaderboardScreen() {
   const styles = useThemedStyles(styleSheet);
   const { t } = useTranslation();
   const router = useRouter();
+  const goBack = useBackNavigation("/community");
   const leaderboard = useRosaryLeaderboard();
   const data = leaderboard.leaderboard;
 
@@ -40,7 +42,7 @@ export function FriendsLeaderboardScreen() {
     <AtmosphericSafeAreaView edges={["top", "bottom"]} style={styles.safeArea}>
       <BackHeader
         description={t("friends.leaderboard.description")}
-        onBack={() => router.back()}
+        onBack={goBack}
         title={t("friends.leaderboard.title")}
       />
       {leaderboard.isLoading ? (

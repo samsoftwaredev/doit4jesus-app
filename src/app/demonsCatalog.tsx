@@ -1,5 +1,5 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "expo-router";
 import { ActivityIndicator, Text, useWindowDimensions, View } from "react-native";
 import type { ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -23,7 +23,7 @@ const catalogCardBaseStyle = {
 export default function DemonsCatalogScreen() {
   const { t } = useTranslation();
   const styles = useThemedStyles(styleSheet);
-  const router = useRouter();
+  const goBack = useBackNavigation("/home");
   const { width } = useWindowDimensions();
   const [demons, setDemons] = useState<readonly DemonCatalogItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -58,7 +58,7 @@ export default function DemonsCatalogScreen() {
     <ScreenShell
       description={t("formation.battle.catalogDescription")}
       headerVariant="compact"
-      onBack={() => router.back()}
+      onBack={goBack}
       title={t("formation.battle.catalogTitle")}
     >
       {isLoading ? (

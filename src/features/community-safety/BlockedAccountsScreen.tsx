@@ -1,6 +1,6 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
-import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { AtmosphericSafeAreaView } from "@/components/atmospheric-safe-area-view";
@@ -13,7 +13,7 @@ import { fetchBlockedAccounts, unblockAccount, type BlockedAccount } from "./com
 
 export function BlockedAccountsScreen() {
   const styles = useThemedStyles(styleSheet);
-  const router = useRouter();
+  const goBack = useBackNavigation("/profile");
   const { t } = useTranslation();
   const [accounts, setAccounts] = useState<BlockedAccount[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,11 +47,7 @@ export function BlockedAccountsScreen() {
 
   return (
     <AtmosphericSafeAreaView edges={["top", "bottom"]} style={styles.safeArea}>
-      <BackHeader
-        description={t("safety.blockedDescription")}
-        onBack={() => router.back()}
-        title={t("safety.blockedAccounts")}
-      />
+      <BackHeader description={t("safety.blockedDescription")} onBack={goBack} title={t("safety.blockedAccounts")} />
       <ScrollView contentContainerStyle={styles.content}>
         {loading ? <Text style={styles.copy}>{t("safety.loadingBlocked")}</Text> : null}
         {error ? <Button onPress={() => void load()}>{t("common.retry")}</Button> : null}

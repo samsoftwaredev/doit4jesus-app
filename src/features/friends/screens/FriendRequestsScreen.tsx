@@ -1,3 +1,4 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import { useState } from "react";
 import { useRouter } from "expo-router";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
@@ -20,16 +21,13 @@ export function FriendRequestsScreen() {
   const styles = useThemedStyles(styleSheet);
   const { t } = useTranslation();
   const router = useRouter();
+  const goBack = useBackNavigation("/community");
   const [direction, setDirection] = useState<FriendRequestDirection>("incoming");
   const requests = useFriendRequests(direction);
 
   return (
     <AtmosphericSafeAreaView edges={["top", "bottom"]} style={styles.safeArea}>
-      <BackHeader
-        description={t("friends.requests.description")}
-        onBack={() => router.back()}
-        title={t("friends.requests.title")}
-      />
+      <BackHeader description={t("friends.requests.description")} onBack={goBack} title={t("friends.requests.title")} />
       <View style={styles.tabs}>
         {directions.map((tab) => (
           <Pressable

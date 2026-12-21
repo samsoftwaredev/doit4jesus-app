@@ -1,3 +1,4 @@
+import { useBackNavigation } from "@/components/navigation/useBackNavigation";
 import Feather from "@expo/vector-icons/Feather";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -27,6 +28,7 @@ export function IntentionRosaryScreen() {
   const { t } = useTranslation();
   const { colorScheme } = useAppTheme();
   const router = useRouter();
+  const goBack = useBackNavigation("/prayer");
   const { intentionId: rawIntentionId } = useLocalSearchParams<{ intentionId?: string | string[] }>();
   const intentionId = firstString(rawIntentionId);
   const intention = getCachedApprovedPrayerIntention(intentionId);
@@ -38,7 +40,7 @@ export function IntentionRosaryScreen() {
       <AtmosphericSafeAreaView edges={["top", "bottom"]} style={styles.safeArea}>
         <BackHeader
           description={t("intentions.offer.description")}
-          onBack={() => router.back()}
+          onBack={goBack}
           title={t("intentions.offer.title")}
         />
         <View style={styles.unavailable}>
@@ -66,7 +68,7 @@ export function IntentionRosaryScreen() {
         <View style={styles.atmosphereContent}>
           <BackHeader
             description={t("intentions.offer.description")}
-            onBack={() => router.back()}
+            onBack={goBack}
             title={t("intentions.offer.title")}
           />
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>

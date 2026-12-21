@@ -7,7 +7,7 @@ import { AuthMessage, AuthScreen, AuthTextInput } from "./AuthScreen";
 
 const mockBack = jest.fn();
 
-jest.mock("expo-router", () => ({ useRouter: () => ({ back: mockBack }) }));
+jest.mock("expo-router", () => ({ useRouter: () => ({ back: mockBack, canGoBack: () => true }) }));
 
 describe("AuthScreen", () => {
   beforeEach(async () => {
